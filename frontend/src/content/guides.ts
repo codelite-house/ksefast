@@ -23,11 +23,51 @@ export interface Guide {
   linkLabel: string;
   lead: string;
   sections: GuideSection[];
+  /** Narzędzie osadzone pod nagłówkiem (strona narzędzia zamiast samego poradnika). */
+  tool?: "xml-to-pdf";
 }
+
+export const CONVERTER_PATH = "/konwerter-xml-pdf-ksef";
 
 export const TOKEN_GUIDE_PATH = "/jak-wygenerowac-token-ksef";
 
 export const guides: Guide[] = [
+  {
+    slug: "konwerter-xml-pdf-ksef",
+    tool: "xml-to-pdf",
+    title: "Konwerter faktur KSeF z XML do PDF",
+    metaTitle: "Konwerter KSeF XML na PDF – darmowy, bez wysyłania plików | KSeFast",
+    description:
+      "Zamień pliki XML faktur z KSeF na czytelne PDF – jeden lub wiele naraz. Za darmo, bez rejestracji i bez tokena; pliki nie opuszczają Twojego komputera.",
+    linkLabel: "Konwerter XML → PDF",
+    lead:
+      "Masz plik XML faktury z KSeF – od kontrahenta, z programu albo z archiwum – i chcesz go przeczytać lub wydrukować? Upuść go poniżej, a dostaniesz PDF wygenerowany oficjalnym generatorem Ministerstwa Finansów.",
+    sections: [
+      {
+        heading: "Jak to działa",
+        steps: [
+          "Upuść jeden albo wiele plików XML w polu powyżej (albo kliknij i wybierz je z dysku).",
+          "Konwersja dzieje się w Twojej przeglądarce – pliki nie są nigdzie wysyłane.",
+          "Kliknij „Pobierz PDF”. Przy kilku plikach dostaniesz jedną paczkę ZIP.",
+        ],
+      },
+      {
+        heading: "Jakie pliki obsługuje konwerter",
+        bullets: [
+          "Faktury ustrukturyzowane KSeF w XML (struktury FA(2) i FA(3)), także korekty i faktury zaliczkowe.",
+          "Do 200 plików naraz, każdy do 5 MB.",
+          "Nie obsługuje plików PDF, skanów ani faktur spoza KSeF w innych formatach.",
+        ],
+      },
+      {
+        heading: "Numer KSeF i kod QR na PDF",
+        paragraphs: [
+          "Plik XML faktury nie zawiera numeru KSeF – nadaje go system przy przyjęciu faktury. Jeśli nazwa pliku zawiera numer KSeF (tak nazywają pliki KSeFast i wiele programów), PDF dostanie numer i kod QR do weryfikacji. W przeciwnym razie PDF powstanie bez nich.",
+          "Chcesz PDF-y z numerem KSeF i kodem QR za cały miesiąc? Pobierz faktury prosto z KSeF na stronie głównej – wybierz format PDF.",
+        ],
+      },
+    ],
+  },
   {
     slug: "jak-wygenerowac-token-ksef",
     title: "Jak wygenerować token KSeF – krok po kroku",
@@ -144,6 +184,12 @@ export const guides: Guide[] = [
         ],
       },
       {
+        heading: "Masz już pliki XML?",
+        paragraphs: [
+          "Jeśli faktury w XML masz już na dysku, użyj konwertera XML → PDF na ksefast.pl. Nie potrzebuje tokena, a pliki nie opuszczają Twojego komputera.",
+        ],
+      },
+      {
         heading: "Jak powstaje PDF",
         paragraphs: [
           "KSeFast zamienia XML na PDF w Twojej przeglądarce za pomocą oficjalnego generatora Ministerstwa Finansów (CIRFMF/ksef-pdf-generator). Faktura wygląda tak samo jak wizualizacja w aplikacji MF i zawiera kod QR do weryfikacji w KSeF.",
@@ -153,6 +199,41 @@ export const guides: Guide[] = [
         heading: "Czy PDF to oryginał faktury?",
         paragraphs: [
           "Nie. Oryginałem faktury ustrukturyzowanej jest plik XML zapisany w KSeF, a PDF to jego czytelna wizualizacja. Do archiwum najlepiej zachować XML, a PDF wykorzystywać do czytania, druku i wysyłki.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "jak-wydrukowac-fakture-ksef",
+    title: "Jak wydrukować fakturę z KSeF",
+    metaTitle: "Jak wydrukować fakturę z KSeF – jedną lub cały miesiąc | KSeFast",
+    description:
+      "Faktury z KSeF są w XML, więc nie wydrukujesz ich wprost. Zobacz, jak zrobić z nich PDF i wydrukować jedną fakturę albo wszystkie z miesiąca naraz.",
+    linkLabel: "Jak wydrukować fakturę z KSeF",
+    lead:
+      "KSeF przechowuje faktury jako pliki XML. Drukarka wydrukowałaby z nich tylko znaczniki i pola, a nie fakturę. Najpierw trzeba zrobić z nich PDF.",
+    sections: [
+      {
+        heading: "Masz plik XML jednej faktury",
+        steps: [
+          "Otwórz konwerter XML → PDF na ksefast.pl i upuść w nim plik XML.",
+          "Pobierz gotowy PDF.",
+          "Otwórz PDF i wydrukuj go jak każdy dokument (Ctrl+P).",
+        ],
+      },
+      {
+        heading: "Chcesz wydrukować wszystkie faktury z miesiąca",
+        steps: [
+          "Na stronie głównej ksefast.pl wklej token KSeF i NIP firmy.",
+          "Wybierz miesiąc, rodzaj faktur i format PDF.",
+          "Pobierz paczkę ZIP i rozpakuj ją.",
+          "Zaznacz wszystkie pliki PDF i wydrukuj je naraz – w Windows przez prawy przycisk myszy i „Drukuj”, jeśli Twój czytnik PDF to obsługuje.",
+        ],
+      },
+      {
+        heading: "Czy wydruk jest pełnoprawną fakturą?",
+        paragraphs: [
+          "Oryginałem jest plik XML zapisany w KSeF, a wydruk to jego wizualizacja. Kod QR na wydruku pozwala każdemu sprawdzić, czy faktura istnieje w KSeF. Dlatego przy przekazywaniu faktury poza KSeF, np. klientowi bez dostępu do systemu, najlepiej drukować PDF z numerem KSeF i kodem QR – takie PDF-y daje pobieranie prosto z KSeF.",
         ],
       },
     ],
@@ -326,6 +407,7 @@ export const guides: Guide[] = [
         bullets: [
           "Program księgowy lub do fakturowania – większość importuje XML z KSeF i pokazuje fakturę na ekranie.",
           "Aplikacja Podatnika KSeF Ministerstwa Finansów – pokaże wizualizację pojedynczej faktury.",
+          "Konwerter XML → PDF na ksefast.pl – zamieni pliki XML, które już masz, na PDF bez tokena i bez wysyłania plików.",
           "KSeFast – pobierze z KSeF cały miesiąc od razu jako PDF, oficjalnym generatorem MF.",
         ],
       },

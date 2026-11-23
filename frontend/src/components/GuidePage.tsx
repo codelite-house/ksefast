@@ -8,6 +8,7 @@ import { guides, type Guide } from "../content/guides";
 import { brand } from "../theme";
 import GlowCard from "./ui/GlowCard";
 import { DownloadIcon } from "./ui/icons";
+import XmlToPdfConverter from "./XmlToPdfConverter";
 
 const listSx = { m: 0, mt: 1, pl: 3, color: "text.secondary", lineHeight: 1.7, "& li": { mt: 0.75 } } as const;
 
@@ -30,6 +31,12 @@ const GuidePage = ({ guide }: { guide: Guide }) => {
         {guide.title}
       </Typography>
       <Typography sx={{ mt: 1.5, color: "text.secondary", fontSize: "1.08rem", lineHeight: 1.7 }}>{guide.lead}</Typography>
+
+      {guide.tool === "xml-to-pdf" && (
+        <Box sx={{ mt: 4 }}>
+          <XmlToPdfConverter />
+        </Box>
+      )}
 
       <Box component="article" sx={{ mt: 4 }}>
       <GlowCard sx={{ p: { xs: 2.5, sm: 4 }, display: "grid", gap: 3.5 }}>

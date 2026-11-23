@@ -10,6 +10,8 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.0.0/).
 
 ### Dodano
 
+- Konwerter XML → PDF (`/konwerter-xml-pdf-ksef`, link w nagłówku): upuszczasz jeden lub wiele plików XML faktur (do 200, po 5 MB), PDF powstaje w przeglądarce oficjalnym generatorem MF, bez tokena i bez wysyłania plików; kilka plików trafia do jednego ZIP. Numer KSeF i kod QR (hash z oryginalnych bajtów pliku) tylko, gdy numer KSeF jest w nazwie pliku – plik bez numeru może być szkicem spoza KSeF. Generator ładowany dynamicznie (wspólny chunk z pobieraniem)
+- Poradnik `/jak-wydrukowac-fakture-ksef`; poradniki o PDF i XML odsyłają do konwertera
 - 9 poradników SEO (`frontend/src/content/guides.ts`), m.in. `/jak-wygenerowac-token-ksef`, `/jak-pobrac-faktury-z-ksef`, `/faktury-ksef-do-pdf`, `/limit-pobierania-faktur-ksef`. Build zapisuje każdy jako statyczny `<slug>.html` z własnym title, description, canonical, Open Graph i treścią artykułu (wyszukiwarki widzą treść bez JS); nginx serwuje je przez `try_files $uri.html`. `sitemap.xml` generowana przy buildzie z listy poradników. Linki do poradników w stopce
 - Link "Nie masz tokena? Instrukcja krok po kroku" przy polu tokena prowadzi do własnego poradnika zamiast ogólnej strony MF
 - Przycisk "Poleć znajomemu lub księgowej" na ekranie sukcesu (systemowe udostępnianie albo kopiowanie linku)

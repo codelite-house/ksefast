@@ -3,6 +3,7 @@ import Button from "@mui/material/Button";
 import IconButton from "@mui/material/IconButton";
 import Link from "@mui/material/Link";
 
+import { CONVERTER_PATH } from "../content/guides";
 import { useScrollProgress } from "../hooks/useScrollProgress";
 import { brand } from "../theme";
 import BrandMark from "./ui/BrandMark";
@@ -13,6 +14,7 @@ const NAV_LINKS = [
   { href: "/#prywatnosc", label: "Prywatność" },
   { href: "/#porownanie", label: "Porównanie" },
   { href: "/#faq", label: "FAQ" },
+  { href: CONVERTER_PATH, label: "Konwerter XML → PDF" },
 ] as const;
 
 const AppHeader = () => {
