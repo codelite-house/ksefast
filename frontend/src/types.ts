@@ -134,9 +134,13 @@ export interface InvoiceMetadata {
     name?: string;
     nip?: string;
   };
+  /** Nabywca – w API KSeF v2 z identyfikatorem (NIP, VAT UE, inny albo brak), nie samym NIP-em. */
   buyer: {
-    name?: string;
-    nip?: string;
+    name?: string | null;
+    identifier: {
+      type: "Nip" | "VatUe" | "Other" | "None";
+      value?: string | null;
+    };
   };
 }
 

@@ -186,7 +186,7 @@ export const buildMeta = (ksefNumber: string, xml: Buffer, overrides: Partial<In
     isSelfInvoicing: false,
     invoiceHash: sha256Base64(xml),
     seller: { name: `Sprzedawca ${ksefNumber.slice(0, 4)}`, nip: ksefNumber.slice(0, 10) },
-    buyer: { name: "Nabywca Testowy", nip: "5265877635" },
+    buyer: { name: "Nabywca Testowy", identifier: { type: "Nip", value: "5265877635" } },
     ...overrides,
   };
 };

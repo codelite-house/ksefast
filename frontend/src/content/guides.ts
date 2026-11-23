@@ -204,6 +204,50 @@ export const guides: Guide[] = [
     ],
   },
   {
+    slug: "zestawienie-faktur-ksef-excel",
+    title: "Zestawienie faktur z KSeF w Excelu",
+    metaTitle: "Zestawienie faktur z KSeF do Excela (CSV) – za darmo | KSeFast",
+    description:
+      "Lista faktur z KSeF w Excelu: numer, kontrahent, NIP, daty, netto, VAT i brutto. KSeFast dołącza gotowe zestawienie CSV do każdej paczki z fakturami.",
+    linkLabel: "Zestawienie faktur z KSeF w Excelu",
+    lead:
+      "Do rejestru VAT, uzgodnienia płatności albo wysyłki księgowej potrzebujesz listy faktur w arkuszu, a nie tylko samych plików. KSeFast dokłada ją do każdej pobranej paczki.",
+    sections: [
+      {
+        heading: "Jak dostać zestawienie",
+        steps: [
+          "Na ksefast.pl wklej token KSeF i NIP firmy.",
+          "Wybierz miesiąc i rodzaj faktur – zakupowe, sprzedażowe albo obie.",
+          "Pobierz paczkę ZIP (w XML albo PDF).",
+          "Otwórz plik zestawienie.csv z paczki – Excel otworzy go dwuklikiem, z polskimi znakami i kwotami jako liczbami.",
+        ],
+      },
+      {
+        heading: "Co jest w zestawieniu",
+        bullets: [
+          "rodzaj (zakup albo sprzedaż – gdy pobierasz obie strony naraz),",
+          "numer faktury, numer KSeF i typ faktury (podstawowa, korygująca, zaliczkowa…),",
+          "data wystawienia i data przyjęcia w KSeF,",
+          "NIP i nazwa sprzedawcy, identyfikator i nazwa nabywcy,",
+          "kwoty netto, VAT i brutto oraz waluta,",
+          "ścieżka pliku faktury w paczce – łatwo znaleźć dokument z danego wiersza.",
+        ],
+      },
+      {
+        heading: "Faktury, których nie udało się pobrać",
+        paragraphs: [
+          "Jeśli KSeF wstrzymał pobieranie z powodu limitu, brakujące faktury i tak są w zestawieniu – z dopiskiem „NIE POBRANO”. Dane do nich pochodzą z listy faktur w KSeF, więc zestawienie jest kompletne, nawet gdy paczka jeszcze nie.",
+        ],
+      },
+      {
+        heading: "Korekty i waluty obce",
+        paragraphs: [
+          "Faktury korygujące mają kwoty ujemne, gdy zmniejszają wartość. Kwoty są podane w walucie faktury – sprawdź kolumnę „Waluta”, zanim zsumujesz kolumnę.",
+        ],
+      },
+    ],
+  },
+  {
     slug: "jak-wydrukowac-fakture-ksef",
     title: "Jak wydrukować fakturę z KSeF",
     metaTitle: "Jak wydrukować fakturę z KSeF – jedną lub cały miesiąc | KSeFast",
@@ -381,7 +425,7 @@ export const guides: Guide[] = [
       {
         heading: "Co jest w paczce",
         paragraphs: [
-          "Oprócz faktur paczka zawiera plik manifest.json z listą dokumentów: numer KSeF, numer faktury, daty i kwotę brutto. Ułatwia to późniejsze wyszukiwanie i sprawdzenie, czy archiwum jest kompletne.",
+          "Oprócz faktur paczka zawiera zestawienie.csv – listę faktur do otwarcia w Excelu (numery, kontrahenci, daty, netto, VAT, brutto) – oraz manifest.json z tymi samymi danymi dla programów. Ułatwia to wyszukiwanie i sprawdzenie, czy archiwum jest kompletne.",
         ],
       },
     ],

@@ -10,6 +10,7 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.0.0/).
 
 ### Dodano
 
+- `zestawienie.csv` w każdej paczce ZIP: lista faktur dla polskiego Excela (UTF-8 z BOM, `;`, przecinek dziesiętny) – rodzaj (przy zakupach + sprzedaży), numer faktury i KSeF, typ, daty, sprzedawca, nabywca, netto/VAT/brutto, waluta, ścieżka pliku w paczce. Faktury niepobrane przez limit KSeF też są w zestawieniu („NIE POBRANO”). Tekst od kontrahentów zabezpieczony przed wstrzyknięciem formuł (`=`, `+`, `-`, `@`). Poradnik `/zestawienie-faktur-ksef-excel`, wzmianka w FAQ i na ekranie sukcesu
 - Konwerter XML → PDF (`/konwerter-xml-pdf-ksef`, link w nagłówku): upuszczasz jeden lub wiele plików XML faktur (do 200, po 5 MB), PDF powstaje w przeglądarce oficjalnym generatorem MF, bez tokena i bez wysyłania plików; kilka plików trafia do jednego ZIP. Numer KSeF i kod QR (hash z oryginalnych bajtów pliku) tylko, gdy numer KSeF jest w nazwie pliku – plik bez numeru może być szkicem spoza KSeF. Generator ładowany dynamicznie (wspólny chunk z pobieraniem)
 - Poradnik `/jak-wydrukowac-fakture-ksef`; poradniki o PDF i XML odsyłają do konwertera
 - 9 poradników SEO (`frontend/src/content/guides.ts`), m.in. `/jak-wygenerowac-token-ksef`, `/jak-pobrac-faktury-z-ksef`, `/faktury-ksef-do-pdf`, `/limit-pobierania-faktur-ksef`. Build zapisuje każdy jako statyczny `<slug>.html` z własnym title, description, canonical, Open Graph i treścią artykułu (wyszukiwarki widzą treść bez JS); nginx serwuje je przez `try_files $uri.html`. `sitemap.xml` generowana przy buildzie z listy poradników. Linki do poradników w stopce
@@ -36,6 +37,7 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.0.0/).
 
 ### Naprawiono
 
+- Typ `InvoiceMetadata.buyer` odpowiada API KSeF v2 (`identifier: { type, value }` zamiast `nip`); mock CLI poprawiony
 - Formularz kontaktowy: błąd "Contact form is temporarily unavailable" – wbudowany `fetch` w Node po cichu ignoruje własny nagłówek `Host`, więc Zitadel (wywoływany po wewnętrznym adresie klastra) nie rozpoznawał instancji i odpowiadał 404 "Instance not found". Serwer podaje teraz zewnętrzną domenę nagłówkami `x-zitadel-instance-host` i `x-forwarded-host`, które `fetch` przepuszcza; dodano test regresji
 
 ### Bezpieczeństwo

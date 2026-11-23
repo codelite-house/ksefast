@@ -34,7 +34,7 @@ export const faqItems: FaqItem[] = [
   },
   {
     q: "Co z przekazaniem dokumentów do księgowej?",
-    a: "Po pobraniu masz gotową paczkę ZIP (XML albo PDF), którą możesz od razu przekazać dalej.",
+    a: "Po pobraniu masz gotową paczkę ZIP (XML albo PDF), którą możesz od razu przekazać dalej. W paczce jest też zestawienie.csv – lista faktur z kontrahentami i kwotami netto, VAT i brutto do otwarcia w Excelu.",
   },
   {
     q: "Ile to kosztuje?",

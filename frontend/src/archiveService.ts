@@ -3,6 +3,7 @@ import { buildInvoiceFileName } from "./lib/invoiceFileName";
 import { formatKsefNumberDate } from "./lib/formatKsefNumberDate";
 import { mapWithConcurrency } from "./lib/mapWithConcurrency";
 import JSZip from "jszip";
+import { SUMMARY_FILE_NAME, buildSummaryCsv, type SummaryRow } from "./lib/invoiceSummaryCsv";
 import { generateInvoice } from "@akmf/ksef-fe-invoice-converter";
 
 import type {
@@ -110,6 +111,7 @@ export const createArchiveBuilder = (
 ): ArchiveBuilder => {
   const zip = new JSZip();
   const manifestInvoices: ReturnType<typeof manifestEntry>[] = [];
+  const summaryRows: SummaryRow[] = [];
   let missing: InvoiceMetadata[] = [];
 
   return {
@@ -122,8 +124,14 @@ export const createArchiveBuilder = (
         await addPdfInvoices(zip, invoices, folderFor);
       }
 
-      for (const { metadata } of invoices) {
-        manifestInvoices.push(manifestEntry(metadata, folderFor(metadata)));
+      for (const invoice of invoices) {
+        const folder = folderFor(invoice.metadata);
+        manifestInvoices.push(manifestEntry(invoice.metadata, folder));
+        summaryRows.push({
+          metadata: invoice.metadata,
+          folder,
+          filePath: withFolder(folder, buildInvoiceFileName(invoice, format)),
+        });
       }
     },
     setMissing: (invoices) => {
@@ -133,6 +141,13 @@ export const createArchiveBuilder = (
       if (missing.length > 0) {
         zip.file(MISSING_FILE_NAME, missingFileContent(missing));
       }
+      zip.file(
+        SUMMARY_FILE_NAME,
+        buildSummaryCsv([
+          ...summaryRows,
+          ...missing.map((metadata) => ({ metadata, folder: folderFor(metadata) })),
+        ]),
+      );
       zip.file(
         "manifest.json",
         JSON.stringify(

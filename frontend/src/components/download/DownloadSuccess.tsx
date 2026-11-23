@@ -183,7 +183,7 @@ const DownloadSuccess = ({ result, onReset, onDownloadMissing }: DownloadSuccess
             Gotowe! Pobrano {result.invoiceCount} {pluralizeInvoices(result.invoiceCount)}
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 0.75 }}>
-            Paczka <b>{result.fileName}</b> jest już w folderze pobranych plików. Powstała w Twojej przeglądarce, a serwer niczego nie zapisał.
+            Paczka <b>{result.fileName}</b> jest już w folderze pobranych plików. W środku jest też <b>zestawienie.csv</b> do Excela. Paczka powstała w Twojej przeglądarce, a serwer niczego nie zapisał.
           </Typography>
         </>
       )}
