@@ -64,7 +64,7 @@ jobs:
           docker push ghcr.io/${{ github.repository }}-backend:${VERSION}
       - name: Build and push frontend image
         run: |
-          docker build -f frontend/Dockerfile -t ghcr.io/${{ github.repository }}-frontend:${VERSION} frontend/
+          docker build -f frontend/Dockerfile -t ghcr.io/${{ github.repository }}-frontend:${VERSION} .
           docker push ghcr.io/${{ github.repository }}-frontend:${VERSION}
       - name: Run tests (frontend)
         run: |

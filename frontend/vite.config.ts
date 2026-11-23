@@ -88,20 +88,23 @@ const guidePages = (): Plugin => ({
   },
 });
 
+// pnpm (dev) trzyma paczkę w frontend/node_modules, a `npm ci --workspace` (build w Dockerze)
+// hoistuje ją do node_modules w korzeniu repo — alias musi trafić w oba układy.
+const invoiceConverterDir =
+  [
+    path.resolve(__dirname, "node_modules/@akmf/ksef-fe-invoice-converter"),
+    path.resolve(__dirname, "../node_modules/@akmf/ksef-fe-invoice-converter"),
+  ].find((dir) => fs.existsSync(dir)) ??
+  path.resolve(__dirname, "node_modules/@akmf/ksef-fe-invoice-converter");
+
 export default defineConfig({
   plugins: [react(), guidePages()],
   resolve: {
     alias: {
       // Generator MF nie ma zbudowanej paczki w npm – używamy jego źródeł (src/) z node_modules.
-      "@akmf/ksef-fe-invoice-converter": path.resolve(
-        __dirname,
-        "node_modules/@akmf/ksef-fe-invoice-converter/src/index.ts",
-      ),
+      "@akmf/ksef-fe-invoice-converter": path.join(invoiceConverterDir, "src/index.ts"),
       // Generator importuje własne moduły przez ten alias (jak w jego vite.config.ts).
-      "@shared": path.resolve(
-        __dirname,
-        "node_modules/@akmf/ksef-fe-invoice-converter/src/shared",
-      ),
+      "@shared": path.join(invoiceConverterDir, "src/shared"),
     },
   },
   server: {
