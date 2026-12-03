@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { after, before, beforeEach, test } from "node:test";
 import { AddressInfo } from "node:net";
+import { UsageMetrics } from "./metrics";
 import { createApp } from "./server";
 
 const originalFetch = globalThis.fetch;
@@ -757,6 +758,45 @@ test("POST /api/auth/redeem: does not pass the refresh token to the browser", as
     const body = await res.json() as Record<string, unknown>;
     assert.deepEqual(body.accessToken, { token: "ACCESS", validUntil: "2026-11-04T12:00:00Z" });
     assert.equal("refreshToken" in body, false, "refresh token must stay out of the browser");
+  } finally {
+    await new Promise<void>((r, j) => server.close((e) => e ? j(e) : r()));
+  }
+});
+
+test("metrics: funnel requests are counted by step and status, /metrics exposes them", async () => {
+  const metrics = new UsageMetrics();
+  const app = createApp({ metrics });
+  globalThis.fetch = (async (input: URL | RequestInfo, init?: RequestInit) => {
+    const req = new Request(input, init);
+    if (req.url.includes("127.0.0.1") || req.url.includes("localhost")) {
+      return originalFetch(input as RequestInfo, init);
+    }
+    const status = req.url.includes("/auth/ksef-token") ? 401 : 200;
+    return new Response(JSON.stringify({ ok: true }), { status, headers: { "Content-Type": "application/json" } });
+  }) as typeof fetch;
+
+  const server = app.listen(0);
+  try {
+    const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    const auth = { Authorization: "Bearer x", "Content-Type": "application/json" };
+    await fetch(`${base}/api/auth/challenge`, { method: "POST", headers: auth, body: "{}" });
+    await fetch(`${base}/api/auth/token`, { method: "POST", headers: auth, body: "{}" });
+    await fetch(`${base}/api/auth/redeem`, { method: "POST", headers: auth });
+    await fetch(`${base}/api/invoices/metadata?pageOffset=0&pageSize=50`, { method: "POST", headers: auth, body: "{}" });
+    await fetch(`${base}/api/invoices/metadata?pageOffset=1&pageSize=50`, { method: "POST", headers: auth, body: "{}" });
+    await fetch(`${base}/api/invoices/download`, { method: "POST", headers: auth, body: JSON.stringify({ ksefNumber: "1" }) });
+    await fetch(`${base}/api/invoices/download`, { method: "POST", headers: auth, body: JSON.stringify({ ksefNumber: "2" }) });
+
+    assert.equal(metrics.count("auth_challenge", 200), 1);
+    assert.equal(metrics.count("auth_token", 401), 1, "a rejected token is counted with its status");
+    assert.equal(metrics.count("auth_redeem", 200), 1);
+    assert.equal(metrics.count("invoice_query", 200), 1, "only the first page of a query counts");
+    assert.equal(metrics.count("invoice_download", 200), 2);
+
+    const res = await fetch(`${base}/metrics`);
+    assert.equal(res.status, 200);
+    assert.match(res.headers.get("content-type") ?? "", /^text\/plain/);
+    assert.match(await res.text(), /ksefast_requests_total\{step="invoice_download",status="200"\} 2/);
   } finally {
     await new Promise<void>((r, j) => server.close((e) => e ? j(e) : r()));
   }

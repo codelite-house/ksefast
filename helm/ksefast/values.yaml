@@ -9,6 +9,10 @@ api:
     tag: "" # defaults to Chart.AppVersion — CI sets both via `helm package --app-version`
   service:
     port: 3001
+  # ServiceMonitor dla Prometheusa (anonimowe liczniki lejka z GET /metrics, patrz server/metrics.ts).
+  # Wymaga CRD monitoring.coreos.com (kube-prometheus-stack) – włączane w values środowiska.
+  serviceMonitor:
+    enabled: false
   # Zwykłe zmienne środowiskowe (klucz: wartość).
   env: {}
   # Zmienne z sekretów (np. Zitadel M2M), tak jak w poprzednim chartcie ksefast-backend:

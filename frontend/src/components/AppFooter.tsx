@@ -26,8 +26,8 @@ const AppFooter = () => (
       <BrandMark size={52} variant="static" />
       <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5, maxWidth: 520, lineHeight: 1.6 }}>
         KSeFast to niezależny projekt open source – nie jest produktem Ministerstwa Finansów. Stworzony przez{" "}
-        <Link href="https://github.com/codelitehouse" target="_blank" rel="noreferrer">
-          codelitehouse
+        <Link href="https://github.com/codelite-house" target="_blank" rel="noreferrer">
+          codelite-house
         </Link>
         . Operator ksefast.pl: {OPERATOR.name}, NIP {OPERATOR.nip}.
       </Typography>
@@ -48,7 +48,7 @@ const AppFooter = () => (
     </Box>
     <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.8 }}>
       <Link href={PRIVACY_POLICY_PATH}>Polityka prywatności</Link> ·{" "}
-      <Link href="https://github.com/codelitehouse/ksefast" target="_blank" rel="noreferrer">
+      <Link href="https://github.com/codelite-house/ksefast" target="_blank" rel="noreferrer">
         GitHub
       </Link>{" "}
       · Generowanie PDF:{" "}

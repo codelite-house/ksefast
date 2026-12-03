@@ -6,7 +6,7 @@ Dziękujemy za zainteresowanie! KSeFast to proste narzędzie skierowane wyłącz
 
 ### Zgłaszanie błędów
 
-Otwórz [issue](https://github.com/codelitehouse/ksefast/issues) używając szablonu **„Zgłoszenie błędu"** i podaj:
+Otwórz [issue](https://github.com/codelite-house/ksefast/issues) używając szablonu **„Zgłoszenie błędu"** i podaj:
 
 - Co robiłeś/robiłaś
 - Czego się spodziewałeś/spodziewałaś

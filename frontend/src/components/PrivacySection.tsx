@@ -122,8 +122,8 @@ const PrivacySection = () => (
         <Reveal delay={450}>
           <Typography variant="body2" color="text.secondary">
             Kod aplikacji jest publiczny:{" "}
-            <Link href="https://github.com/codelitehouse/ksefast" target="_blank" rel="noreferrer" sx={{ fontWeight: 700 }}>
-              github.com/codelitehouse/ksefast
+            <Link href="https://github.com/codelite-house/ksefast" target="_blank" rel="noreferrer" sx={{ fontWeight: 700 }}>
+              github.com/codelite-house/ksefast
             </Link>
             . Szczegóły: <Link href={PRIVACY_POLICY_PATH}>polityka prywatności</Link>.
           </Typography>

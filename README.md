@@ -1,7 +1,7 @@
 # KSeFast
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![GitHub release](https://img.shields.io/github/v/release/codelitehouse/ksefast)](https://github.com/codelitehouse/ksefast/releases)
+[![GitHub release](https://img.shields.io/github/v/release/codelite-house/ksefast)](https://github.com/codelite-house/ksefast/releases)
 [![Docker](https://img.shields.io/badge/docker-compose-blue?logo=docker)](https://docs.docker.com/compose/)
 
 Pobierz faktury z KSeF (Krajowy System e-Faktur) jako paczkę ZIP – w formacie XML lub PDF – bez instalowania żadnego oprogramowania poza Dockerem.

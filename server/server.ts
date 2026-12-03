@@ -2,6 +2,7 @@ import express, { Request, Response } from "express";
 import rateLimit, { type Options as RateLimitOptions } from "express-rate-limit";
 import { pathToFileURL } from "url";
 import log from "./logger.js";
+import { UsageMetrics } from "./metrics.js";
 
 const KSEF_BASE_URLS: Record<string, string> = {
   demo: "https://api-test.ksef.mf.gov.pl/v2",
@@ -26,6 +27,8 @@ function resolveAllowedOrigin(requestOrigin: string | undefined): string | null 
 
 export interface AppOptions {
   contactFormRateLimit?: Partial<RateLimitOptions>;
+  /** Liczniki użycia; testy podają własną instancję, żeby czytać wartości. */
+  metrics?: UsageMetrics;
 }
 
 type ContactMessageType = "ContactForm" | "ProblemReport";
@@ -190,6 +193,14 @@ export function createApp(options?: AppOptions) {
   const app = express();
   app.disable("x-powered-by");
   app.use(express.json());
+
+  // Anonimowe liczniki lejka (metrics.ts). /metrics nie jest pod /api/, więc nginx go nie wystawia –
+  // czyta go tylko Prometheus z wnętrza klastra.
+  const metrics = options?.metrics ?? new UsageMetrics();
+  app.use(metrics.middleware());
+  app.get("/metrics", (_req, res) => {
+    res.type("text/plain; version=0.0.4").send(metrics.render());
+  });
 
   // CORS preflight
   app.options("*", (req, res) => {

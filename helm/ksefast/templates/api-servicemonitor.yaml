@@ -1,0 +1,22 @@
+{{- if .Values.api.serviceMonitor.enabled }}
+# Prometheus (kube-prometheus-stack, namespace infrastructure) scrapuje anonimowe liczniki lejka
+# z GET /metrics na serwisie API. /metrics nie jest wystawiony publicznie (nginx proxuje tylko /api/).
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ include "ksefast.api.fullname" . }}
+  labels:
+    {{- include "ksefast.labels" . | nindent 4 }}
+spec:
+  selector:
+    matchLabels:
+      {{- include "ksefast.api.selectorLabels" . | nindent 6 }}
+  namespaceSelector:
+    matchNames:
+      - {{ .Release.Namespace }}
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 60s
+      scrapeTimeout: 10s
+{{- end }}

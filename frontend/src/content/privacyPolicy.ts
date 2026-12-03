@@ -1,6 +1,6 @@
 export const PRIVACY_POLICY_PATH = "/polityka-prywatnosci";
 
-export const PRIVACY_POLICY_UPDATED = "2026-11-04";
+export const PRIVACY_POLICY_UPDATED = "2026-12-03";
 
 /** Operator wersji hostowanej ksefast.pl (te same dane co w polityce Contact Admin). */
 export const OPERATOR = {
@@ -66,7 +66,8 @@ export const privacyPolicySections: PolicySection[] = [
   {
     title: "6. Pliki cookies i analityka",
     paragraphs: [
-      "Strona nie używa plików cookies, narzędzi analitycznych ani pamięci przeglądarki do zapisywania Twoich danych.",
+      "Strona nie używa plików cookies, skryptów analitycznych ani pamięci przeglądarki do zapisywania Twoich danych.",
+      "Serwer zlicza anonimowo, ile razy wykonano poszczególne kroki pobierania (np. logowanie do KSeF, pobranie faktury) i z jakim wynikiem. Liczniki nie zawierają adresu IP, NIP-u, tokena, numerów faktur ani żadnego identyfikatora Ciebie lub Twojej sesji, więc nie są danymi osobowymi. Służą do oceny, czy narzędzie działa i jak często jest używane.",
     ],
   },
   {

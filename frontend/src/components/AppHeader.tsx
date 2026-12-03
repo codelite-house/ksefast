@@ -84,7 +84,7 @@ const AppHeader = () => {
         <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
           <IconButton
             component="a"
-            href="https://github.com/codelitehouse/ksefast"
+            href="https://github.com/codelite-house/ksefast"
             target="_blank"
             rel="noreferrer"
             aria-label="Kod źródłowy na GitHubie"

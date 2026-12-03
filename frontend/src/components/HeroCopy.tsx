@@ -4,12 +4,10 @@ import Typography from "@mui/material/Typography";
 import { brand } from "../theme";
 import InvoiceFlow from "./InvoiceFlow";
 import { ArchiveIcon, CodeIcon, ShieldCheckIcon } from "./ui/icons";
+import { heroBadge, heroLead, heroTitle, heroTitleAccent, heroTrustPoints } from "../content/home";
 
-const TRUST_POINTS = [
-  { icon: ShieldCheckIcon, text: "Token szyfrowany w Twojej przeglądarce" },
-  { icon: ArchiveIcon, text: "ZIP i PDF powstają lokalnie, serwer niczego nie zapisuje" },
-  { icon: CodeIcon, text: "Otwarty kod – sprawdzisz go na GitHubie" },
-] as const;
+const TRUST_ICONS = [ShieldCheckIcon, ArchiveIcon, CodeIcon] as const;
+const TRUST_POINTS = heroTrustPoints.map((text, index) => ({ icon: TRUST_ICONS[index], text }));
 
 const HeroCopy = () => (
   <Box sx={{ pt: { xs: 4, md: 7 }, pb: { xs: 0, lg: 2 } }}>
@@ -44,7 +42,7 @@ const HeroCopy = () => (
           },
         }}
       />
-      Darmowe · open source · bez konta
+      {heroBadge}
     </Box>
 
     <Typography
@@ -58,7 +56,7 @@ const HeroCopy = () => (
         fontSize: { xs: "2.2rem", sm: "3rem", lg: "3.15rem" },
       }}
     >
-      Pobieranie faktur z KSeF
+      {heroTitle}
       <Box
         component="span"
         sx={{
@@ -70,7 +68,7 @@ const HeroCopy = () => (
           pb: 0.5,
         }}
       >
-        w 30 sekund
+        {heroTitleAccent}
       </Box>
     </Typography>
 
@@ -83,9 +81,7 @@ const HeroCopy = () => (
         color: "text.secondary",
       }}
     >
-      Wklej token, wybierz miesiąc i odbierz gotową paczkę <b>ZIP</b> w{" "}
-      <b>XML</b> albo <b>PDF</b> – dla siebie lub księgowej. Bez rejestracji,
-      bez instalowania, bez klikania po jednej fakturze.
+      {heroLead.map(({ text, bold }) => (bold ? <b key={text}>{text}</b> : text))}
     </Typography>
 
     <Box

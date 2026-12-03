@@ -3,7 +3,19 @@ import path from "path";
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 
+import { faqItems } from "./src/content/faqItems";
 import { guides, type Guide } from "./src/content/guides";
+import {
+  heroBadge,
+  heroLead,
+  heroTitle,
+  heroTitleAccent,
+  heroTrustPoints,
+  howItWorksBenefits,
+  howItWorksSteps,
+  howItWorksTitle,
+} from "./src/content/home";
+import { PRIVACY_POLICY_PATH } from "./src/content/privacyPolicy";
 
 const SITE_URL = "https://ksefast.pl";
 
@@ -39,7 +51,51 @@ const renderGuideBody = (guide: Guide) => {
 };
 
 /**
- * Przy buildzie zapisuje <slug>.html dla każdego poradnika: własny title, description, canonical,
+ * Statyczna wersja strony głównej (te same teksty co HeroCopy, HowItWorks i FaqSection).
+ * Bez niej https://ksefast.pl/ to pusty #root – Bing i crawlery AI nie wykonują JS.
+ * JSON-LD FAQPage siedzi w #root, więc React go podmienia na swój (bez duplikatu).
+ */
+const renderHomeBody = () => {
+  const lead = heroLead.map(({ text, bold }) => (bold ? `<b>${escapeHtml(text)}</b>` : escapeHtml(text))).join("");
+  const trust = heroTrustPoints.map((point) => `<li>${escapeHtml(point)}</li>`).join("");
+  const steps = howItWorksSteps
+    .map(({ title, text }) => `<li><h3>${escapeHtml(title)}</h3><p>${escapeHtml(text)}</p></li>`)
+    .join("");
+  const benefits = howItWorksBenefits
+    .map(({ title, text }) => `<li><b>${escapeHtml(title)}</b> – ${escapeHtml(text)}</li>`)
+    .join("");
+  const faq = faqItems.map(({ q, a }) => `<h3>${escapeHtml(q)}</h3><p>${escapeHtml(a)}</p>`).join("");
+  const guideLinks = guides
+    .map((guide) => `<li><a href="/${guide.slug}">${escapeHtml(guide.linkLabel)}</a></li>`)
+    .join("");
+  const faqJsonLd = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqItems.map(({ q, a }) => ({
+      "@type": "Question",
+      name: q,
+      acceptedAnswer: { "@type": "Answer", text: a },
+    })),
+  }).replace(/</g, "\\u003c");
+
+  return (
+    `<main>` +
+    `<p>${escapeHtml(heroBadge)}</p>` +
+    `<h1>${escapeHtml(heroTitle)} ${escapeHtml(heroTitleAccent)}</h1>` +
+    `<p>${lead}</p><ul>${trust}</ul>` +
+    `<p><a href="#pobierz">Pobierz faktury z KSeF – za darmo, bez rejestracji</a></p>` +
+    `<section id="jak-to-dziala"><h2>${escapeHtml(`${howItWorksTitle.lead} ${howItWorksTitle.accent} ${howItWorksTitle.tail}`)}</h2>` +
+    `<ol>${steps}</ol><ul>${benefits}</ul></section>` +
+    `<section id="faq"><h2>Najczęstsze pytania</h2>${faq}</section>` +
+    `<nav aria-label="Poradniki"><h2>Poradniki KSeF</h2><ul>${guideLinks}</ul></nav>` +
+    `<p><a href="${PRIVACY_POLICY_PATH}">Polityka prywatności</a></p>` +
+    `<script type="application/ld+json">${faqJsonLd}</script>` +
+    `</main>`
+  );
+};
+
+/**
+ * Przy buildzie zapisuje <slug>.html dla każdego poradnika (oraz statyczną stronę główną): własny title, description, canonical,
  * Open Graph i treść artykułu w #root (React ją potem zastępuje). Dzięki temu wyszukiwarki
  * i podglądy linków widzą treść bez uruchamiania JS. nginx serwuje je przez try_files $uri.html.
  */
@@ -68,6 +124,22 @@ const guidePages = (): Plugin => ({
 
       fs.writeFileSync(path.join(outDir, `${guide.slug}.html`), html);
     }
+
+    // Polityka prywatności dostaje pustą powłokę SPA (nginx: try_files $uri.html), żeby nie serwować
+    // pod jej adresem statycznej treści strony głównej. Canonical wskazuje na właściwy adres.
+    const privacyUrl = `${SITE_URL}${PRIVACY_POLICY_PATH}`;
+    fs.writeFileSync(
+      path.join(outDir, `${PRIVACY_POLICY_PATH.slice(1)}.html`),
+      template
+        .replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${privacyUrl}$2`)
+        .replace(/(<meta property="og:url" content=")[^"]*(")/, `$1${privacyUrl}$2`),
+    );
+
+    // Strona główna na końcu – poradniki i polityka biorą szablon z pustym #root.
+    fs.writeFileSync(
+      path.join(outDir, "index.html"),
+      template.replace('<div id="root"></div>', `<div id="root">${renderHomeBody()}</div>`),
+    );
 
     // Sitemapa z listy poradników – nowy poradnik trafia do niej automatycznie.
     const urls = [

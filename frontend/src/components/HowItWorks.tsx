@@ -8,42 +8,11 @@ import GlowCard from "./ui/GlowCard";
 import { ArchiveIcon, BoltIcon, CalendarIcon, FileTextIcon, KeyIcon } from "./ui/icons";
 import Reveal from "./ui/Reveal";
 import Section, { GradientText } from "./ui/Section";
+import { howItWorksBenefits, howItWorksSteps, howItWorksTitle } from "../content/home";
 
-const STEPS = [
-  {
-    icon: KeyIcon,
-    title: "Wklej token KSeF",
-    text: "Szyfrujemy go na Twoim komputerze, zanim cokolwiek wyślemy do sieci.",
-  },
-  {
-    icon: CalendarIcon,
-    title: "Wybierz miesiąc",
-    text: "Podaj NIP i okres – np. październik – oraz format: XML albo PDF.",
-  },
-  {
-    icon: ArchiveIcon,
-    title: "Odbierz paczkę ZIP",
-    text: "Wszystkie faktury w jednym pliku, gotowe do wysłania księgowej.",
-  },
-] as const;
+const STEPS = howItWorksSteps.map((step, index) => ({ ...step, icon: [KeyIcon, CalendarIcon, ArchiveIcon][index] }));
 
-const BENEFITS = [
-  {
-    icon: BoltIcon,
-    title: "Cały miesiąc jednym kliknięciem",
-    text: "Zapomnij o przeklikiwaniu rządowych portali – wybierasz miesiąc i pobierasz wszystkie faktury naraz.",
-  },
-  {
-    icon: ArchiveIcon,
-    title: "Paczki ZIP",
-    text: "Dostajesz od razu gotowy zbiór wszystkich dokumentów (XML lub PDF).",
-  },
-  {
-    icon: FileTextIcon,
-    title: "Konwersja XML do PDF",
-    text: "Automatycznie zamieniamy nieczytelne pliki w przyjazne dokumenty PDF.",
-  },
-] as const;
+const BENEFITS = howItWorksBenefits.map((benefit, index) => ({ ...benefit, icon: [BoltIcon, ArchiveIcon, FileTextIcon][index] }));
 
 const HowItWorks = () => {
   const { ref, visible } = useReveal<HTMLDivElement>();
@@ -54,7 +23,7 @@ const HowItWorks = () => {
       eyebrow="Jak to działa"
       title={
         <>
-          Trzy kroki. <GradientText>Zero klikania</GradientText> po jednej fakturze.
+          {howItWorksTitle.lead} <GradientText>{howItWorksTitle.accent}</GradientText> {howItWorksTitle.tail}
         </>
       }
     >
