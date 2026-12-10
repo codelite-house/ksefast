@@ -17,7 +17,7 @@ beforeEach(() => {
   delete process.env.ZITADEL_CLIENT_SECRET;
   delete process.env.KSEF_ALLOWED_ORIGINS;
   delete process.env.NODE_ENV;
-  process.env.CONTACT_SERVICE_URL = "http://contact-service.example/api/v1/messages";
+  process.env.CONTACT_SERVICE_URL = "http://contact-service.example/contact";
 });
 
 after(() => {
@@ -92,19 +92,21 @@ test("POST /api/contact/messages forwards payload to contact service", async () 
     assert.deepEqual(await response.json(), { submissionId: "abc-123" });
 
     assert.ok(capturedRequest);
-    assert.equal(capturedRequest.url, "http://contact-service.example/api/v1/messages");
+    assert.equal(capturedRequest.url, "http://contact-service.example/contact");
     assert.equal(capturedRequest.method, "POST");
     assert.equal(capturedRequest.headers.get("authorization"), "Bearer test-bearer-token");
 
     const forwardedBody = await capturedRequest.json();
     assert.deepEqual(forwardedBody, {
-      senderName: "Jane Doe",
-      senderEmail: "jane@example.com",
-      content: "Need help with KSeF sync",
-      sourceUrl: "ksefast-web",
-      customFields: {
+      name: "Jane Doe",
+      email: "jane@example.com",
+      message: "Need help with KSeF sync",
+      source: "ksefast",
+      additionalProperties: {
         tenantId: "tenant-1",
         invoiceNumber: "FV/123",
+        messageType: "ProblemReport",
+        clientSource: "ksefast-web",
       },
     });
   } finally {
@@ -168,12 +170,14 @@ test("POST /api/contact/messages uses bearer token when configured", async () =>
 
     const forwardedBody = await capturedRequest.json();
     assert.deepEqual(forwardedBody, {
-      senderName: "John Doe",
-      senderEmail: "john@example.com",
-      content: "Need support",
-      sourceUrl: "ksefast-web",
-      customFields: {
+      name: "John Doe",
+      email: "john@example.com",
+      message: "Need support",
+      source: "ksefast",
+      additionalProperties: {
         plan: "pro",
+        messageType: "ContactForm",
+        clientSource: "ksefast-web",
       },
     });
   } finally {
@@ -308,47 +312,80 @@ test("POST /api/contact/messages returns 400 for invalid messageType", async () 
   }
 });
 
-// ── Field mapping + URL fix (869eefxfx) ─────────────────────────────────────
+// ── Kontrakt POST /contact ──────────────────────────────────────────────────
 
-test("proxy maps name/email/message to senderName/senderEmail/content and includes /submit in default URL", async () => {
-  process.env.CONTACT_SERVICE_BEARER_TOKEN = "tok";
-  delete process.env.CONTACT_SERVICE_URL;
+// Pola rekordu ContactFormRequest z contact-service
+// (src/ContactService.API/Controllers/ContactController.cs). Zmiana tam = zmiana tutaj.
+const CONTACT_FORM_REQUEST_FIELDS = ["name", "email", "message", "source", "messageType", "additionalProperties"];
 
-  const app = createApp();
-  let capturedUrl = "";
-  let capturedBody: Record<string, unknown> = {};
+async function submitContactForm(upstream: () => Response, extra: Record<string, unknown> = {}) {
+  let capturedBody: Record<string, unknown> | undefined;
 
   globalThis.fetch = (async (input: URL | RequestInfo, init?: RequestInit) => {
     const req = new Request(input, init);
     if (req.url.includes("127.0.0.1") || req.url.includes("localhost")) {
       return originalFetch(input as RequestInfo, init);
     }
-    capturedUrl = req.url;
     capturedBody = await req.json() as Record<string, unknown>;
-    return new Response(JSON.stringify({ id: "x" }), { status: 201, headers: { "Content-Type": "application/json" } });
+    return upstream();
   }) as typeof fetch;
 
-  const server = app.listen(0);
+  const server = createApp().listen(0);
   try {
     const port = (server.address() as AddressInfo).port;
-    await fetch(`http://127.0.0.1:${port}/api/contact/messages`, {
+    const response = await fetch(`http://127.0.0.1:${port}/api/contact/messages`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: "A", email: "a@b.com", message: "hi", messageType: "ContactForm" }),
+      body: JSON.stringify({ name: "A", email: "a@b.com", message: "hi", messageType: "ContactForm", ...extra }),
     });
-
-    assert.ok(capturedUrl.endsWith("/submit"), `URL should end with /submit, got: ${capturedUrl}`);
-    assert.equal(capturedBody["senderName"], "A");
-    assert.equal(capturedBody["senderEmail"], "a@b.com");
-    assert.equal(capturedBody["content"], "hi");
-    assert.ok(!("name" in capturedBody), "old 'name' field must not appear");
-    assert.ok(!("email" in capturedBody), "old 'email' field must not appear");
-    assert.ok(!("message" in capturedBody), "old 'message' field must not appear");
-    assert.ok(!("messageType" in capturedBody), "messageType must not be forwarded");
+    return { status: response.status, body: await response.json() as Record<string, unknown>, forwarded: capturedBody };
   } finally {
     await new Promise<void>((resolve) => server.close(() => resolve()));
-    process.env.CONTACT_SERVICE_URL = "http://contact-service.example/api/v1/messages";
   }
+}
+
+const stored = () =>
+  new Response(JSON.stringify({ id: "x" }), { status: 201, headers: { "Content-Type": "application/json" } });
+
+test("contact: forwards only fields known to ContactFormRequest, with the fixed source", async () => {
+  process.env.CONTACT_SERVICE_BEARER_TOKEN = "tok";
+
+  const result = await submitContactForm(stored, { source: "anything-from-browser" });
+
+  assert.ok(result.forwarded);
+  for (const field of Object.keys(result.forwarded)) {
+    assert.ok(CONTACT_FORM_REQUEST_FIELDS.includes(field), `unknown field: ${field}`);
+  }
+  for (const field of ["name", "email", "message", "source"]) {
+    assert.ok(result.forwarded[field], `required field missing: ${field}`);
+  }
+  // contact-service wybiera witrynę po dokładnym `source`; `messageType` ma tam typ int.
+  assert.equal(result.forwarded["source"], "ksefast");
+  assert.ok(!("messageType" in result.forwarded), "string messageType would fail model binding");
+});
+
+test("contact: 202 (message dropped) is not reported as success", async () => {
+  process.env.CONTACT_SERVICE_BEARER_TOKEN = "tok";
+
+  const result = await submitContactForm(
+    () => new Response(JSON.stringify({ warning: "No platform site configured" }), {
+      status: 202,
+      headers: { "Content-Type": "application/json" },
+    }),
+  );
+
+  assert.equal(result.status, 502);
+  assert.deepEqual(result.body, { message: "Contact form is temporarily unavailable. Please try again later." });
+});
+
+test("contact: without CONTACT_SERVICE_URL nothing is sent and the form reports an error", async () => {
+  process.env.CONTACT_SERVICE_BEARER_TOKEN = "tok";
+  delete process.env.CONTACT_SERVICE_URL;
+
+  const result = await submitContactForm(stored);
+
+  assert.equal(result.status, 500);
+  assert.equal(result.forwarded, undefined);
 });
 
 // ── CORS tests (869efmtc3) ──────────────────────────────────────────────────

@@ -127,9 +127,16 @@ function resolveBase(): string {
   return KSEF_BASE_URLS[env] ?? KSEF_BASE_URLS.demo;
 }
 
+// Witrynę w contact-admin contact-service wybiera po DOKŁADNEJ wartości `source`
+// (Platform__Apps__N__Source). Przy nieznanej odpowiada 202 i wyrzuca wiadomość.
+const CONTACT_SOURCE = "ksefast";
+
+// Bez domyślnego adresu: niewłaściwy endpoint ma inny kontrakt, a domyślny adres publiczny
+// wysyłałby wiadomości z lokalnego uruchomienia na produkcję.
 function resolveContactServiceUrl(): string {
-  const fromEnv = process.env.CONTACT_SERVICE_URL?.trim();
-  return fromEnv || "http://contact-service.devowiec.pl/api/v1/messages/submit";
+  const url = process.env.CONTACT_SERVICE_URL?.trim();
+  if (!url) throw new Error("Missing CONTACT_SERVICE_URL");
+  return url;
 }
 
 async function buildContactServiceHeaders(): Promise<Record<string, string>> {
@@ -376,7 +383,7 @@ export function createApp(options?: AppOptions) {
     ...options?.contactFormRateLimit,
   });
 
-  // POST /api/contact/messages  -> POST Contact Service /api/v1/messages
+  // POST /api/contact/messages  -> POST Contact Service /contact (M2M, ContactFormRequest)
   app.post("/api/contact/messages", contactFormLimiter, async (req, res) => {
     setCors(res, req);
 
@@ -396,16 +403,23 @@ export function createApp(options?: AppOptions) {
     }
 
     try {
+      const contactServiceUrl = resolveContactServiceUrl();
       const headers = await buildContactServiceHeaders();
-      const upstream = await fetch(resolveContactServiceUrl(), {
+      const upstream = await fetch(contactServiceUrl, {
         method: "POST",
         headers,
         body: JSON.stringify({
-          senderName: body.name.trim(),
-          senderEmail: body.email.trim(),
-          content: body.message.trim(),
-          sourceUrl: body.source?.trim() || "ksefast",
-          customFields: body.additionalProperties ?? {},
+          name: body.name.trim(),
+          email: body.email.trim(),
+          message: body.message.trim(),
+          source: CONTACT_SOURCE,
+          // `messageType` w ContactFormRequest to liczba i nie jest zapisywany, więc typ
+          // zgłoszenia (i `source` z przeglądarki) idą w additionalProperties.
+          additionalProperties: {
+            ...body.additionalProperties,
+            messageType: body.messageType,
+            ...(body.source?.trim() ? { clientSource: body.source.trim() } : {}),
+          },
         }),
         signal: AbortSignal.timeout(10_000),
       });
@@ -416,11 +430,21 @@ export function createApp(options?: AppOptions) {
         : await upstream.text();
 
       if (!upstream.ok) {
+        log.warn('Contact service rejected message', { status: upstream.status });
         res.status(upstream.status).json(
           typeof payload === "object" && payload !== null
             ? payload
             : { message: String(payload || "Contact service error") },
         );
+        return;
+      }
+
+      // Tylko 201 oznacza zapisaną wiadomość. 202 z `warning` = contact-service ją wyrzucił.
+      if (upstream.status !== 201) {
+        log.error('Contact message not stored', { status: upstream.status, payload });
+        res.status(502).json({
+          message: "Contact form is temporarily unavailable. Please try again later.",
+        });
         return;
       }
 
@@ -444,7 +468,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     port: PORT,
     zitadelAuthority: process.env.ZITADEL_AUTHORITY ?? null,
     zitadelClientId: process.env.ZITADEL_CLIENT_ID?.trim() ?? null,
-    contactServiceUrl: process.env.CONTACT_SERVICE_URL ?? '(default)',
+    contactServiceUrl: process.env.CONTACT_SERVICE_URL ?? '(not set - contact form disabled)',
   });
   app.listen(PORT, "0.0.0.0", () => {
     log.info('KSeFast proxy listening', { port: PORT });

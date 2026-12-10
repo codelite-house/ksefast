@@ -40,6 +40,7 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.0.0/).
 
 ### Naprawiono
 
+- Formularz kontaktowy: wiadomości nie docierały, bo proxy wysyłało do `POST /contact` pola innego endpointu (400). Teraz wysyła `name`, `email`, `message`, `source: "ksefast"`; odpowiedź inna niż 201 (w tym 202 „wiadomość odrzucona”) nie jest już pokazywana jako sukces; `CONTACT_SERVICE_URL` nie ma domyślnej wartości
 - Linki do repozytorium (nagłówek, stopka, sekcja prywatności, README, CONTRIBUTING) wskazywały na nieistniejącą organizację `codelitehouse` zamiast `codelite-house`
 - Typ `InvoiceMetadata.buyer` odpowiada API KSeF v2 (`identifier: { type, value }` zamiast `nip`); mock CLI poprawiony
 - Formularz kontaktowy: błąd "Contact form is temporarily unavailable" – wbudowany `fetch` w Node po cichu ignoruje własny nagłówek `Host`, więc Zitadel (wywoływany po wewnętrznym adresie klastra) nie rozpoznawał instancji i odpowiadał 404 "Instance not found". Serwer podaje teraz zewnętrzną domenę nagłówkami `x-zitadel-instance-host` i `x-forwarded-host`, które `fetch` przepuszcza; dodano test regresji

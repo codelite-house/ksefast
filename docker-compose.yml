@@ -5,9 +5,12 @@ services:
       dockerfile: Dockerfile.backend
     environment:
       PORT: ${PORT:-3001}
-      CONTACT_SERVICE_URL: ${CONTACT_SERVICE_URL:-http://contact-service.devowiec.pl/api/v1/messages}
+      CONTACT_SERVICE_URL: ${CONTACT_SERVICE_URL:-}
       CONTACT_SERVICE_BEARER_TOKEN: ${CONTACT_SERVICE_BEARER_TOKEN:-}
-      CONTACT_SERVICE_API_KEY: ${CONTACT_SERVICE_API_KEY:-}
+      ZITADEL_AUTHORITY: ${ZITADEL_AUTHORITY:-}
+      ZITADEL_CLIENT_ID: ${ZITADEL_CLIENT_ID:-}
+      ZITADEL_CLIENT_SECRET: ${ZITADEL_CLIENT_SECRET:-}
+      CONTACT_SERVICE_PROJECT_ID: ${CONTACT_SERVICE_PROJECT_ID:-}
     expose:
       - "3001"
     restart: unless-stopped

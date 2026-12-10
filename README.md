@@ -84,11 +84,12 @@ Frontend wysyła formularz wyłącznie przez backend (`server/server.ts`), któr
 
 Wymagane zmienne środowiskowe backendu:
 
-- `CONTACT_SERVICE_URL` (domyślnie `http://contact-service.devowiec.pl/api/v1/messages`)
-- `CONTACT_SERVICE_BEARER_TOKEN` (preferowane, JWT serwisowe)
-- `CONTACT_SERVICE_API_KEY` (fallback, gdy JWT nie jest dostępne)
+- `CONTACT_SERVICE_URL` – pełny adres endpointu M2M `POST /contact` contact-service (np. `http://contact-service:8080/contact`). Bez domyślnej wartości: gdy brak, formularz zwraca błąd
+- autoryzacja, jedna z dwóch:
+  - `CONTACT_SERVICE_BEARER_TOKEN` – gotowy JWT konta serwisowego
+  - `ZITADEL_AUTHORITY`, `ZITADEL_CLIENT_ID`, `ZITADEL_CLIENT_SECRET`, `CONTACT_SERVICE_PROJECT_ID` – token pobierany przez client credentials (opcjonalnie `ZITADEL_INTERNAL_AUTHORITY`)
 
-Backend wymaga co najmniej jednej formy autoryzacji (`CONTACT_SERVICE_BEARER_TOKEN` lub `CONTACT_SERVICE_API_KEY`).
+Wiadomości trafiają do witryny `ksefast` w contact-admin (`source: "ksefast"`).
 
 ## CLI – pobieranie faktur z linii poleceń
 
