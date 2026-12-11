@@ -111,6 +111,8 @@ export const CoffeeIcon = makeIcon(
   </>,
 );
 
+export const MenuIcon = makeIcon(<path d="M4 6h16M4 12h16M4 18h16" />);
+
 export const ChevronDownIcon = makeIcon(<path d="m6 9 6 6 6-6" />);
 
 export const ServerIcon = makeIcon(

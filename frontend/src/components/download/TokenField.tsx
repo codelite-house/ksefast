@@ -1,4 +1,5 @@
 import { useState, type Ref } from "react";
+import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import IconButton from "@mui/material/IconButton";
 import InputAdornment from "@mui/material/InputAdornment";
@@ -41,14 +42,20 @@ const TokenField = ({ value, error, onChange, onBlur, inputRef }: TokenFieldProp
       placeholder="Wklej token KSeF"
       error={!!error}
       helperText={
-        error ?? (
-          <>
-            Zaszyfrowany lokalnie, zanim opuści przeglądarkę.{" "}
+        <>
+          {error && (
+            <Box component="span" sx={{ display: "block" }}>
+              {error}
+            </Box>
+          )}
+          {/* Link do instrukcji także przy błędzie – wtedy jest najbardziej potrzebny. */}
+          <Box component="span" sx={{ color: "text.secondary" }}>
+            {!error && "Zaszyfrowany lokalnie, zanim opuści przeglądarkę. "}
             <Link href={TOKEN_GUIDE_PATH} target="_blank" rel="noopener">
               Nie masz tokena? Instrukcja krok po kroku
             </Link>
-          </>
-        )
+          </Box>
+        </>
       }
       required
       fullWidth

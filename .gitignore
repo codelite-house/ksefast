@@ -1,6 +1,8 @@
 node_modules/
 dist/
 coverage/
+frontend/test-results/
+frontend/playwright-report/
 .env
 .env.*
 frontend/dist/

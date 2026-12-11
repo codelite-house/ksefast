@@ -18,6 +18,7 @@ import ChoiceCards, { type Choice } from "./download/ChoiceCards";
 import DownloadStatus from "./download/DownloadStatus";
 import DownloadSuccess from "./download/DownloadSuccess";
 import MonthPicker from "./download/MonthPicker";
+import ResumeArchive from "./download/ResumeArchive";
 import SectionTitle from "./download/SectionTitle";
 import TokenField from "./download/TokenField";
 import GlowCard from "./ui/GlowCard";
@@ -97,10 +98,21 @@ const DownloadForm = () => {
 
     if (form.isSuccess && form.result) {
       const result = form.result;
+      const handleReset = () => {
+        if (
+          result.missing.length > 0 &&
+          !window.confirm(
+            `Brakujące faktury: ${result.missing.length}. Dokończysz je później, wskazując w formularzu pobraną paczkę ZIP. Przejść do nowego pobierania?`,
+          )
+        ) {
+          return;
+        }
+        form.resetDownload();
+      };
       return (
         <DownloadSuccess
           result={result}
-          onReset={form.resetDownload}
+          onReset={handleReset}
           onDownloadMissing={() => form.downloadMissing(result)}
         />
       );
@@ -153,8 +165,8 @@ const DownloadForm = () => {
           />
         </Box>
 
-        <Box>
-          <SectionTitle index={2} title="Co pobrać?" done hint={fields.selectedMonth} />
+        {!form.resume && <Box>
+          <SectionTitle index={2} title="Co pobrać?" done hint={form.scopeLabel} />
           <Box sx={{ display: "grid", gap: 2 }}>
             <MonthPicker value={fields.selectedMonth} onChange={setters.setSelectedMonth} />
             <ChoiceCards
@@ -170,16 +182,18 @@ const DownloadForm = () => {
               onChange={setters.setFormat}
             />
           </Box>
-        </Box>
+        </Box>}
 
-        <AdvancedOptions
+        <ResumeArchive resume={form.resume} onResumeChange={form.setResume} />
+
+        {!form.resume && <AdvancedOptions
           contextType={fields.contextType}
           subjectType={fields.subjectType}
           dateType={fields.dateType}
           onContextTypeChange={setters.setContextType}
           onSubjectTypeChange={setters.setSubjectType}
           onDateTypeChange={setters.setDateType}
-        />
+        />}
 
         {form.isError && (
           <Alert severity="error" onClose={form.resetDownload}>
@@ -204,6 +218,9 @@ const DownloadForm = () => {
         )}
 
         <Box>
+          <Typography sx={{ textAlign: "center", mb: 1.25, fontWeight: 700, fontSize: "0.95rem" }}>
+            {form.scopeLabel} · {form.format === "xml" ? "XML" : "PDF"}
+          </Typography>
           <Button
             type="submit"
             variant="contained"
@@ -244,7 +261,7 @@ const DownloadForm = () => {
           >
             {missing.length
               ? `Do pobrania brakuje: ${missing.join(", ")}.`
-              : `${fields.selectedMonth} · ${fields.format === "xml" ? "XML" : "PDF"} · token zaszyfrujemy lokalnie`}
+              : "Token zaszyfrujemy lokalnie."}
           </Typography>
         </Box>
       </Box>

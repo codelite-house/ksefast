@@ -15,6 +15,7 @@ import {
   howItWorksSteps,
   howItWorksTitle,
 } from "./src/content/home";
+import { isExternalLink, parseInlineLinks } from "./src/lib/inlineLinks";
 import { PRIVACY_POLICY_PATH } from "./src/content/privacyPolicy";
 
 const SITE_URL = "https://ksefast.pl";
@@ -22,15 +23,24 @@ const SITE_URL = "https://ksefast.pl";
 const escapeHtml = (value: string) =>
   value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+const renderInline = (value: string) =>
+  parseInlineLinks(value)
+    .map(({ text, href }) =>
+      href
+        ? `<a href="${escapeHtml(href)}"${isExternalLink(href) ? ' target="_blank" rel="noopener"' : ""}>${escapeHtml(text)}</a>`
+        : escapeHtml(text),
+    )
+    .join("");
+
 const renderGuideBody = (guide: Guide) => {
   const list = (tag: "ol" | "ul", items: string[]) =>
-    `<${tag}>${items.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</${tag}>`;
+    `<${tag}>${items.map((item) => `<li>${renderInline(item)}</li>`).join("")}</${tag}>`;
 
   const sections = guide.sections
     .map(
       (section) =>
         `<section><h2>${escapeHtml(section.heading)}</h2>` +
-        (section.paragraphs ?? []).map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join("") +
+        (section.paragraphs ?? []).map((paragraph) => `<p>${renderInline(paragraph)}</p>`).join("") +
         (section.steps ? list("ol", section.steps) : "") +
         (section.bullets ? list("ul", section.bullets) : "") +
         "</section>",
@@ -181,5 +191,9 @@ export default defineConfig({
   },
   server: {
     port: 5173,
+  },
+  preview: {
+    // Tylko dla testów e2e; na produkcji /api proxuje nginx.
+    proxy: process.env.KSEFAST_API_URL ? { "/api": process.env.KSEFAST_API_URL } : undefined,
   },
 });

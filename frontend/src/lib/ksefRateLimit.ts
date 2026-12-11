@@ -14,6 +14,9 @@ export class RateLimitedError extends Error {
 /** Odstęp między pobraniami XML, który mieści się w 16/min. */
 export const INVOICE_DOWNLOAD_PAUSE_MS = 4500;
 
+/** Tyle faktur KSeF pozwala pobrać w ciągu godziny. */
+export const HOURLY_INVOICE_LIMIT = 64;
+
 const DEFAULT_RETRY_AFTER_SEC = 30;
 
 export type Sleep = (ms: number, signal?: AbortSignal) => Promise<void>;

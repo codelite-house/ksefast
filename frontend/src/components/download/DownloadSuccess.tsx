@@ -107,10 +107,10 @@ const PartialSummary = ({ result, onDownloadMissing }: Omit<DownloadSuccessProps
       </Box>
 
       <Typography component="h3" sx={{ mt: 2.5, fontWeight: 800, fontSize: "1.45rem", letterSpacing: "-0.02em" }}>
-        Pobrano {result.invoiceCount} z {result.totalCount} {pluralizeInvoices(result.totalCount)}
+        Pobrano {result.invoiceCount} z {result.totalCount} faktur
       </Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mt: 0.75 }}>
-        {partialReason(result)} Paczka <b>{result.fileName}</b> zawiera wszystko, co już pobrano, a lista {missingCount}{" "}
+        <b>{result.scopeLabel}</b>. {partialReason(result)} Paczka <b>{result.fileName}</b> zawiera wszystko, co już pobrano, a lista {missingCount}{" "}
         brakujących jest w pliku <b>BRAKUJACE.txt</b>.
       </Typography>
 
@@ -129,7 +129,8 @@ const PartialSummary = ({ result, onDownloadMissing }: Omit<DownloadSuccessProps
         </Button>
       </Box>
       <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 1.5 }}>
-        Nie zamykaj karty, jeśli chcesz dociągnąć resztę – lista brakujących jest tylko w tej karcie.
+        Możesz zostawić tę kartę otwartą albo wrócić później: zachowaj paczkę ZIP i wskaż ją w formularzu. Resztę faktur
+        dostaniesz w osobnej paczce.
       </Typography>
     </>
   );
@@ -183,7 +184,7 @@ const DownloadSuccess = ({ result, onReset, onDownloadMissing }: DownloadSuccess
             Gotowe! Pobrano {result.invoiceCount} {pluralizeInvoices(result.invoiceCount)}
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 0.75 }}>
-            Paczka <b>{result.fileName}</b> jest już w folderze pobranych plików. W środku jest też <b>zestawienie.csv</b> do Excela. Paczka powstała w Twojej przeglądarce, a serwer niczego nie zapisał.
+            <b>{result.scopeLabel}</b>. Paczka <b>{result.fileName}</b> jest już w folderze pobranych plików. W środku jest też <b>zestawienie.csv</b> do Excela. Paczka powstała w Twojej przeglądarce, a serwer niczego nie zapisał.
           </Typography>
         </>
       )}

@@ -4,6 +4,7 @@ import Typography from "@mui/material/Typography";
 
 import { blink, pulseRing } from "../../animations";
 import { formatCountdown, useCountdown } from "../../hooks/useCountdown";
+import { HOURLY_INVOICE_LIMIT } from "../../lib/ksefRateLimit";
 import { brand } from "../../theme";
 import type { DownloadPhase, DownloadProgress } from "../../types";
 import BrandMark from "../ui/BrandMark";
@@ -114,7 +115,9 @@ const DownloadStatus = ({ progress, onCancel }: DownloadStatusProps) => {
         </Typography>
       ) : (
         <Typography variant="body2" color="text.secondary" sx={{ textAlign: "center", mt: 0.5 }}>
-          Nie zamykaj karty. KSeF pozwala pobrać 16 faktur na minutę, więc większy miesiąc zajmie kilka minut.
+          {total > HOURLY_INVOICE_LIMIT
+            ? `Nie zamykaj karty. Do pobrania jest ${total} faktur, a KSeF pozwala na ${HOURLY_INVOICE_LIMIT} na godzinę. Najpierw dostaniesz paczkę z częścią faktur, a resztę dociągniesz po godzinie.`
+            : "Nie zamykaj karty. KSeF pozwala pobrać 16 faktur na minutę, więc większy miesiąc zajmie kilka minut."}
         </Typography>
       )}
 

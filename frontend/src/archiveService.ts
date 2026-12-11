@@ -6,6 +6,7 @@ import JSZip from "jszip";
 import { SUMMARY_FILE_NAME, buildSummaryCsv, type SummaryRow } from "./lib/invoiceSummaryCsv";
 import { generateInvoice } from "@akmf/ksef-fe-invoice-converter";
 
+import type { DownloadScope } from "./lib/downloadScope";
 import type {
   DownloadFormat,
   DownloadedInvoice,
@@ -98,7 +99,8 @@ export const MISSING_FILE_NAME = "BRAKUJACE.txt";
 const missingFileContent = (invoices: InvoiceMetadata[]): string =>
   [
     `Tych ${invoices.length} faktur nie udało się pobrać z KSeF (najczęściej z powodu limitu pobrań).`,
-    "Dociągniesz je na ksefast.pl przyciskiem \"Dociągnij brakujące\" albo lokalnym CLI.",
+    "Dociągniesz je na ksefast.pl przyciskiem \"Dociągnij brakujące\". Jeśli karta jest już zamknięta, wybierz w formularzu",
+    "\"Wskaż ten plik ZIP i dokończ pobieranie\" i wskaż całą tę paczkę (plik .zip).",
     "",
     "Numer KSeF\tNumer faktury\tData wystawienia",
     ...invoices.map((m) => `${m.ksefNumber}\t${m.invoiceNumber}\t${m.issueDate}`),
@@ -108,6 +110,7 @@ const missingFileContent = (invoices: InvoiceMetadata[]): string =>
 export const createArchiveBuilder = (
   format: DownloadFormat,
   folderFor: InvoiceFolderResolver = () => undefined,
+  scope?: DownloadScope,
 ): ArchiveBuilder => {
   const zip = new JSZip();
   const manifestInvoices: ReturnType<typeof manifestEntry>[] = [];
@@ -154,6 +157,15 @@ export const createArchiveBuilder = (
           {
             generatedAt: new Date().toISOString(),
             format,
+            // Pozwala dokończyć częściową paczkę po zamknięciu karty (resumeManifest.ts). Bez NIP-u.
+            ...(scope && {
+              filters: {
+                subjectTypes: scope.subjectTypes,
+                dateType: scope.dateType,
+                dateFrom: scope.dateFrom,
+                dateTo: scope.dateTo,
+              },
+            }),
             invoiceCount: manifestInvoices.length,
             invoices: manifestInvoices,
             ...(missing.length > 0 && {
@@ -168,6 +180,17 @@ export const createArchiveBuilder = (
       return zip.generateAsync({ type: "blob", compression: "DEFLATE" });
     },
   };
+};
+
+/** Treść manifest.json z paczki ZIP pobranej z KSeFast. */
+export const readArchiveManifest = async (file: Blob): Promise<string> => {
+  const notArchive = "To nie jest paczka z KSeFast. Wybierz plik ZIP pobrany z tej strony.";
+  const zip = await JSZip.loadAsync(file).catch(() => {
+    throw new Error(notArchive);
+  });
+  const manifest = zip.file("manifest.json");
+  if (!manifest) throw new Error(notArchive);
+  return manifest.async("string");
 };
 
 export const buildArchive = async (

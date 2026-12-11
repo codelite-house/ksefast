@@ -32,7 +32,7 @@ const AppFooter = () => (
         . Operator ksefast.pl: {OPERATOR.name}, NIP {OPERATOR.nip}.
       </Typography>
     </Box>
-    <Box component="nav" aria-label="Poradniki">
+    <Box component="nav" id="poradniki" aria-label="Poradniki" sx={{ scrollMarginTop: "88px" }}>
       <Typography variant="body2" sx={{ fontWeight: 700 }}>
         Poradniki
       </Typography>
@@ -47,7 +47,7 @@ const AppFooter = () => (
       </Box>
     </Box>
     <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.8 }}>
-      <Link href={PRIVACY_POLICY_PATH}>Polityka prywatności</Link> ·{" "}
+      <Link href="/#kontakt">Kontakt</Link> · <Link href={PRIVACY_POLICY_PATH}>Polityka prywatności</Link> ·{" "}
       <Link href="https://github.com/codelite-house/ksefast" target="_blank" rel="noreferrer">
         GitHub
       </Link>{" "}

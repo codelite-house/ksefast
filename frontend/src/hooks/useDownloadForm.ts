@@ -1,6 +1,8 @@
 import { FormEvent, useRef, useState } from "react";
 
 import { CONTEXT_META, hasValidNipChecksum } from "../lib/contextMeta";
+import { describeScope, type DownloadScope } from "../lib/downloadScope";
+import type { ResumeData } from "../lib/resumeManifest";
 import { defaultMonth, monthLabels } from "../lib/monthLabels";
 import type {
   ContextIdentifierType,
@@ -36,12 +38,14 @@ export const useDownloadForm = () => {
   const [token, setToken] = useState("");
   const [contextType, setContextTypeState] = useState<ContextIdentifierType>("Nip");
   const [contextValue, setContextValueState] = useState("");
-  const [subjectType, setSubjectType] = useState<SubjectChoice>("Subject1");
+  const [subjectType, setSubjectType] = useState<SubjectChoice>("Subject2");
   const [dateType, setDateType] = useState<DateType>("Invoicing");
   const [selectedMonth, setSelectedMonth] = useState(defaultMonth.label);
   const [format, setFormat] = useState<DownloadFormat>("xml");
   const [tokenTouched, setTokenTouched] = useState(false);
   const [contextValueTouched, setContextValueTouched] = useState(false);
+  // Dokańczanie częściowej paczki: filtry i lista brakujących z jej manifestu zastępują wybór w formularzu.
+  const [resume, setResume] = useState<ResumeData | null>(null);
 
   const download = useDownloadInvoices();
   const { mutate, reset: resetDownload } = download;
@@ -62,6 +66,14 @@ export const useDownloadForm = () => {
 
   const selectedMonthData =
     monthLabels.find((month) => month.label === selectedMonth) ?? defaultMonth;
+
+  const scope: DownloadScope = resume?.scope ?? {
+    subjectTypes: subjectType === "Both" ? [...BOTH_SUBJECT_TYPES] : [subjectType],
+    dateType,
+    dateFrom: selectedMonthData.dateFrom,
+    dateTo: selectedMonthData.dateTo,
+    format,
+  };
 
   const setContextType = (value: ContextIdentifierType) => {
     setContextTypeState(value);
@@ -91,11 +103,8 @@ export const useDownloadForm = () => {
       token,
       contextType,
       contextValue,
-      subjectTypes: subjectType === "Both" ? [...BOTH_SUBJECT_TYPES] : [subjectType],
-      dateType,
-      dateFrom: selectedMonthData.dateFrom,
-      dateTo: selectedMonthData.dateTo,
-      format,
+      ...scope,
+      ...(resume && { onlyKsefNumbers: resume.ksefNumbers }),
     };
 
     startDownload(request);
@@ -104,8 +113,16 @@ export const useDownloadForm = () => {
   const startDownload = (request: DownloadInvoicesRequest) => {
     lastRequestRef.current = request;
     mutate(request, {
-      onSuccess: saveArchive,
+      onSuccess: (result) => {
+        saveArchive(result);
+        setResume(null);
+      },
       onError: (error) => {
+        // Nieudane dociąganie nie może zgubić listy brakujących – wracamy z nią do formularza.
+        if (request.onlyKsefNumbers) {
+          const { subjectTypes, dateType, dateFrom, dateTo, format, onlyKsefNumbers } = request;
+          setResume({ scope: { subjectTypes, dateType, dateFrom, dateTo, format }, ksefNumbers: onlyKsefNumbers });
+        }
         // Anulowanie przed pobraniem pierwszej faktury: wracamy do formularza bez komunikatu o błędzie.
         if (error instanceof DownloadCancelledError) resetDownload();
       },
@@ -152,6 +169,10 @@ export const useDownloadForm = () => {
       tokenReady,
       contextReady,
     },
+    scopeLabel: describeScope(scope),
+    format: scope.format,
+    resume,
+    setResume,
     handleSubmit,
     resetDownload,
     cancelDownload: download.cancel,

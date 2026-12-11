@@ -14,7 +14,7 @@ export const heroBadge = "Darmowe · open source · bez konta";
 
 export const heroTitle = "Pobieranie faktur z KSeF";
 
-export const heroTitleAccent = "w 30 sekund";
+export const heroTitleAccent = "jedną paczką";
 
 export const heroLead: TextPart[] = [
   { text: "Wklej token, wybierz miesiąc i odbierz gotową paczkę " },

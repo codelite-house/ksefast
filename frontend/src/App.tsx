@@ -4,6 +4,7 @@ import CssBaseline from "@mui/material/CssBaseline";
 import { ThemeProvider } from "@mui/material/styles";
 
 import theme from "./theme";
+import { useScrollToHash } from "./hooks/useScrollToHash";
 import AppFooter from "./components/AppFooter";
 import AppHeader from "./components/AppHeader";
 import ComparisonSection from "./components/ComparisonSection";
@@ -23,6 +24,8 @@ import Reveal from "./components/ui/Reveal";
 import Section, { GradientText } from "./components/ui/Section";
 
 const App = () => {
+  useScrollToHash();
+
   // Kilka podstron – bez routera; nginx serwuje index.html (albo statyczny HTML poradnika) dla każdej ścieżki.
   const pathname = window.location.pathname.replace(/\/$/, "");
   const guide = findGuide(pathname);

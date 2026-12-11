@@ -10,6 +10,11 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.0.0/).
 
 ### Dodano
 
+- Dokańczanie niepełnej paczki po zamknięciu karty: w formularzu wskazujesz pobrany ZIP, a KSeFast pobiera tylko brakujące faktury (filtry i lista są w `manifest.json`, bez NIP-u). Wcześniej ponowne pobranie miesiąca stawało na tych samych 64 fakturach
+- Ostrzeżenie o limicie 64 faktur na godzinę na początku pobierania oraz przed utratą listy brakujących (zamknięcie karty, „Pobierz kolejny miesiąc”); nieudane dociąganie nie gubi już listy
+- Menu na telefonie i tablecie, pozycje „Poradniki” i „Kontakt” w nagłówku, „Kontakt” w stopce; odwołania w poradnikach są linkami (także w statycznym HTML)
+- Testy e2e (Playwright, `npm run test:e2e` w `frontend/`): pobranie faktur kosztowych od poradnika do paczki ZIP i poprawienie odrzuconego tokena (na zaślepce KSeF) oraz formularz kontaktowy przez prawdziwe proxy (na zaślepce contact-service). Osobno `npm run test:e2e:local`: formularz na lokalnym środowisku z prawdziwym contact-service i contact-admin, uruchamiany ręcznie. W CI przed zbudowaniem obrazów, więc błąd blokuje wydanie
+- Dependabot dla Dockera, npm i GitHub Actions
 - Anonimowe liczniki lejka na serwerze (`server/metrics.ts`): `ksefast_requests_total{step,status}` dla kroków `auth_challenge` → `auth_token` → `auth_redeem` → `invoice_query` (pierwsza strona) → `invoice_download` oraz `contact_message`, wystawione na `GET /metrics` (tylko wewnątrz klastra – nginx proxuje wyłącznie `/api/`). Bez IP, NIP-u, tokena i identyfikatora sesji, więc bez zgody. Chart: `api.serviceMonitor.enabled` (ServiceMonitor dla kube-prometheus-stack). Polityka prywatności (pkt 6) opisuje liczniki
 - Statyczny HTML strony głównej: build wstawia do `#root` w `index.html` H1, lead, kroki „Jak to działa”, FAQ z JSON-LD `FAQPage` i linki do poradników (teksty wspólne z Reactem w `frontend/src/content/home.ts`). Wcześniej `https://ksefast.pl/` miał pusty `#root`, więc Bing i crawlery AI widziały tylko title i meta. `/polityka-prywatnosci` dostaje własną pustą powłokę z poprawnym canonical
 - Nowy title i meta description strony głównej pod frazy „pobierz faktury z KSeF” / „faktury KSeF do pobrania”
@@ -40,6 +45,12 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.0.0/).
 
 ### Naprawiono
 
+- Domyślnie zaznaczone są faktury zakupu (wcześniej sprzedaży). Rodzaj faktur i miesiąc widać przed pobraniem, na ekranie sukcesu, w komunikacie o braku faktur i w nazwie pliku (np. `ksefast-zakupy-2026-11-pdf.zip` zamiast daty pobrania)
+- Błąd logowania do KSeF zaczyna się po polsku („Logowanie do KSeF nie powiodło się”)
+- Link „Nie masz tokena?” zostaje widoczny, gdy pole tokena pokazuje błąd
+- Wejście z poradnika na `/#pobierz` albo `/#kontakt` przewija do tej sekcji (wcześniej strona zostawała na górze)
+- Nagłówek strony głównej nie obiecuje już pobrania „w 30 sekund” (limity KSeF)
+- Obraz frontendu: `nginx:1.30-alpine` przypięty digestem zamiast niewspieranego 1.27
 - Formularz kontaktowy: wiadomości nie docierały, bo proxy wysyłało do `POST /contact` pola innego endpointu (400). Teraz wysyła `name`, `email`, `message`, `source: "ksefast"`; odpowiedź inna niż 201 (w tym 202 „wiadomość odrzucona”) nie jest już pokazywana jako sukces; `CONTACT_SERVICE_URL` nie ma domyślnej wartości
 - Linki do repozytorium (nagłówek, stopka, sekcja prywatności, README, CONTRIBUTING) wskazywały na nieistniejącą organizację `codelitehouse` zamiast `codelite-house`
 - Typ `InvoiceMetadata.buyer` odpowiada API KSeF v2 (`identifier: { type, value }` zamiast `nip`); mock CLI poprawiony

@@ -19,7 +19,7 @@ COPY frontend/public ./frontend/public
 COPY frontend/src ./frontend/src
 RUN npm run build --workspace=ksefast-frontend
 
-FROM nginx:1.27-alpine AS runtime
+FROM nginx:1.30-alpine@sha256:f0727776f9401cbf050049551a438f4a5343b007220b14c9432af54a0bb9a849 AS runtime
 # nginx.conf jest szablonem: entrypoint obrazu podstawia BACKEND_HOST/BACKEND_PORT i zapisuje
 # wynik jako /etc/nginx/conf.d/default.conf. Filtr ogranicza envsubst do tych dwóch zmiennych,
 # żeby nie ruszać zmiennych nginx ($host, $remote_addr, ...).

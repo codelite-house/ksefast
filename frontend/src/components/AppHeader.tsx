@@ -1,13 +1,16 @@
+import { useState } from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import IconButton from "@mui/material/IconButton";
 import Link from "@mui/material/Link";
+import Menu from "@mui/material/Menu";
+import MenuItem from "@mui/material/MenuItem";
 
 import { CONVERTER_PATH } from "../content/guides";
 import { useScrollProgress } from "../hooks/useScrollProgress";
 import { brand } from "../theme";
 import BrandMark from "./ui/BrandMark";
-import { GithubIcon } from "./ui/icons";
+import { GithubIcon, MenuIcon } from "./ui/icons";
 
 const NAV_LINKS = [
   { href: "/#jak-to-dziala", label: "Jak to działa" },
@@ -15,9 +18,12 @@ const NAV_LINKS = [
   { href: "/#porownanie", label: "Porównanie" },
   { href: "/#faq", label: "FAQ" },
   { href: CONVERTER_PATH, label: "Konwerter XML → PDF" },
+  { href: "#poradniki", label: "Poradniki" },
+  { href: "/#kontakt", label: "Kontakt" },
 ] as const;
 
 const AppHeader = () => {
+  const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
   const progressRef = useScrollProgress<HTMLDivElement>();
 
   return (
@@ -58,7 +64,7 @@ const AppHeader = () => {
         <Box
           component="nav"
           aria-label="Sekcje strony"
-          sx={{ display: { xs: "none", md: "flex" }, gap: 0.5 }}
+          sx={{ display: { xs: "none", lg: "flex" }, gap: 0.5 }}
         >
           {NAV_LINKS.map((link) => (
             <Link
@@ -88,7 +94,7 @@ const AppHeader = () => {
             target="_blank"
             rel="noreferrer"
             aria-label="Kod źródłowy na GitHubie"
-            sx={{ color: "text.secondary", "&:hover": { color: "text.primary" } }}
+            sx={{ display: { xs: "none", sm: "inline-flex" }, color: "text.secondary", "&:hover": { color: "text.primary" } }}
           >
             <GithubIcon />
           </IconButton>
@@ -108,6 +114,26 @@ const AppHeader = () => {
           >
             Pobierz faktury
           </Button>
+          <IconButton
+            onClick={(event) => setMenuAnchor(event.currentTarget)}
+            aria-label="Menu"
+            aria-haspopup="menu"
+            aria-expanded={!!menuAnchor}
+            edge="end"
+            sx={{ display: { lg: "none" } }}
+          >
+            <MenuIcon />
+          </IconButton>
+          <Menu anchorEl={menuAnchor} open={!!menuAnchor} onClose={() => setMenuAnchor(null)}
+            disableScrollLock
+            slotProps={{ paper: { sx: { backgroundColor: "#0b1526" } } }}
+          >
+            {NAV_LINKS.map((link) => (
+              <MenuItem key={link.href} component="a" href={link.href} onClick={() => setMenuAnchor(null)}>
+                {link.label}
+              </MenuItem>
+            ))}
+          </Menu>
         </Box>
       </Box>
 

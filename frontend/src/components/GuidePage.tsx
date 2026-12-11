@@ -6,6 +6,7 @@ import Typography from "@mui/material/Typography";
 
 import { guides, type Guide } from "../content/guides";
 import { brand } from "../theme";
+import InlineText from "./InlineText";
 import GlowCard from "./ui/GlowCard";
 import { DownloadIcon } from "./ui/icons";
 import XmlToPdfConverter from "./XmlToPdfConverter";
@@ -47,20 +48,20 @@ const GuidePage = ({ guide }: { guide: Guide }) => {
             </Typography>
             {section.paragraphs?.map((paragraph) => (
               <Typography key={paragraph} sx={{ color: "text.secondary", lineHeight: 1.7, mt: 1 }}>
-                {paragraph}
+                <InlineText>{paragraph}</InlineText>
               </Typography>
             ))}
             {section.steps && (
               <Box component="ol" sx={listSx}>
                 {section.steps.map((step) => (
-                  <li key={step}>{step}</li>
+                  <li key={step}><InlineText>{step}</InlineText></li>
                 ))}
               </Box>
             )}
             {section.bullets && (
               <Box component="ul" sx={listSx}>
                 {section.bullets.map((bullet) => (
-                  <li key={bullet}>{bullet}</li>
+                  <li key={bullet}><InlineText>{bullet}</InlineText></li>
                 ))}
               </Box>
             )}

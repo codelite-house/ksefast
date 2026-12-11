@@ -61,7 +61,7 @@ const pollUntilAuthorized = async (
           ? " Sprawdź, czy używasz tokena z właściwego środowiska (demo/prod) i czy token jest nadal aktywny."
           : "";
       throw new Error(
-        `KSeF authentication failed: ${result.status.description}${details}${tokenHint}`,
+        `Logowanie do KSeF nie powiodło się: ${result.status.description}${details}${tokenHint}`,
       );
     }
 

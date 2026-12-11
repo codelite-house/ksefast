@@ -19,6 +19,10 @@ export interface MonthOption {
   dateTo: string;
 }
 
+/** Np. „Listopad 2026”. */
+export const formatMonth = (date: Date): string =>
+  `${monthNames[date.getMonth()]} ${date.getFullYear()}`;
+
 const generateMonthLabels = (): MonthOption[] => {
   const months: MonthOption[] = [];
   const now = new Date();
@@ -28,7 +32,7 @@ const generateMonthLabels = (): MonthOption[] => {
     const nextMonth = new Date(date.getFullYear(), date.getMonth() + 1, 1);
 
     months.push({
-      label: `${monthNames[date.getMonth()]} ${date.getFullYear()}`,
+      label: formatMonth(date),
       dateFrom: date.toISOString(),
       dateTo: new Date(nextMonth.getTime() - 1000).toISOString(),
     });

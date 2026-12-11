@@ -79,7 +79,7 @@ const ComparisonSection = () => {
                 seconds={4.5}
                 active={visible}
               />
-              <RaceBar label="KSeFast" value="ok. 30 sekund" width={0.06} seconds={0.6} active={visible} winner />
+              <RaceBar label="KSeFast" value="ok. 30 sekund klikania" width={0.06} seconds={0.6} active={visible} winner />
               <Box
                 sx={{
                   display: "flex",

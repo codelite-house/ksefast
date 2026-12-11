@@ -4,6 +4,7 @@
  * Dlatego plik nie może importować niczego z Reacta ani MUI.
  */
 
+/** Teksty mogą zawierać linki w zapisie `[tekst](adres)` – patrz lib/inlineLinks.ts. */
 export interface GuideSection {
   heading: string;
   paragraphs?: string[];
@@ -63,7 +64,7 @@ export const guides: Guide[] = [
         heading: "Numer KSeF i kod QR na PDF",
         paragraphs: [
           "Plik XML faktury nie zawiera numeru KSeF – nadaje go system przy przyjęciu faktury. Jeśli nazwa pliku zawiera numer KSeF (tak nazywają pliki KSeFast i wiele programów), PDF dostanie numer i kod QR do weryfikacji. W przeciwnym razie PDF powstanie bez nich.",
-          "Chcesz PDF-y z numerem KSeF i kodem QR za cały miesiąc? Pobierz faktury prosto z KSeF na stronie głównej – wybierz format PDF.",
+          "Chcesz PDF-y z numerem KSeF i kodem QR za cały miesiąc? Pobierz faktury [prosto z KSeF](/#pobierz) – wybierz format PDF.",
         ],
       },
     ],
@@ -88,12 +89,12 @@ export const guides: Guide[] = [
       {
         heading: "Generowanie tokena w Aplikacji Podatnika KSeF",
         steps: [
-          "Wejdź do Aplikacji Podatnika KSeF (ap.ksef.mf.gov.pl) i zaloguj się w kontekście firmy, czyli jej NIP-u.",
+          "Wejdź do Aplikacji Podatnika KSeF ([ap.ksef.mf.gov.pl](https://ap.ksef.mf.gov.pl)) i zaloguj się w kontekście firmy, czyli jej NIP-u.",
           "W menu wybierz „Tokeny” i rozpocznij tworzenie nowego tokena.",
           "Wpisz dowolną nazwę, np. „KSeFast – pobieranie faktur”. Nazwa pomoże Ci później rozpoznać token na liście.",
           "Zaznacz uprawnienie do przeglądania faktur. Do pobierania faktur nic więcej nie trzeba – nie zaznaczaj wystawiania faktur ani zarządzania uprawnieniami.",
           "Kliknij „Generuj token” i od razu skopiuj token. Aplikacja pokazuje go tylko raz.",
-          "Wklej token w formularzu KSeFast razem z NIP-em firmy, wybierz miesiąc i pobierz faktury.",
+          "Wklej token w [formularzu KSeFast](/#pobierz) razem z NIP-em firmy, wybierz miesiąc i pobierz faktury.",
         ],
       },
       {
@@ -117,7 +118,7 @@ export const guides: Guide[] = [
       {
         heading: "Czy tokeny będą działać w kolejnych latach?",
         paragraphs: [
-          "Ministerstwo Finansów zapowiadało zastąpienie tokenów certyfikatami KSeF, a później zaproponowało ich utrzymanie. Zasady mogą się jeszcze zmienić, więc śledź komunikaty na ksef.podatki.gov.pl.",
+          "Ministerstwo Finansów zapowiadało zastąpienie tokenów certyfikatami KSeF, a później zaproponowało ich utrzymanie. Zasady mogą się jeszcze zmienić, więc śledź komunikaty na [ksef.podatki.gov.pl](https://ksef.podatki.gov.pl).",
         ],
       },
     ],
@@ -135,8 +136,8 @@ export const guides: Guide[] = [
       {
         heading: "Pobieranie krok po kroku",
         steps: [
-          "Wygeneruj token KSeF z uprawnieniem do przeglądania faktur (instrukcja w poradniku o tokenie).",
-          "Na ksefast.pl wklej token i wpisz NIP firmy.",
+          "Wygeneruj token KSeF z uprawnieniem do przeglądania faktur ([instrukcja w poradniku o tokenie](/jak-wygenerowac-token-ksef)).",
+          "Na [ksefast.pl](/#pobierz) wklej token i wpisz NIP firmy.",
           "Wybierz miesiąc oraz rodzaj faktur: zakupowe, sprzedażowe albo obie naraz.",
           "Wybierz format: XML (oryginał z KSeF) albo PDF (do czytania i druku).",
           "Kliknij „Pobierz”. Gotowa paczka ZIP trafi do folderu pobranych plików.",
@@ -177,7 +178,7 @@ export const guides: Guide[] = [
       {
         heading: "Jak pobrać faktury z KSeF od razu jako PDF",
         steps: [
-          "Na ksefast.pl wklej token KSeF i NIP firmy.",
+          "Na [ksefast.pl](/#pobierz) wklej token KSeF i NIP firmy.",
           "Wybierz miesiąc i rodzaj faktur.",
           "Jako format wybierz PDF.",
           "Kliknij „Pobierz” – dostaniesz paczkę ZIP z fakturami w PDF.",
@@ -186,7 +187,7 @@ export const guides: Guide[] = [
       {
         heading: "Masz już pliki XML?",
         paragraphs: [
-          "Jeśli faktury w XML masz już na dysku, użyj konwertera XML → PDF na ksefast.pl. Nie potrzebuje tokena, a pliki nie opuszczają Twojego komputera.",
+          "Jeśli faktury w XML masz już na dysku, użyj [konwertera XML → PDF](/konwerter-xml-pdf-ksef). Nie potrzebuje tokena, a pliki nie opuszczają Twojego komputera.",
         ],
       },
       {
@@ -216,7 +217,7 @@ export const guides: Guide[] = [
       {
         heading: "Jak dostać zestawienie",
         steps: [
-          "Na ksefast.pl wklej token KSeF i NIP firmy.",
+          "Na [ksefast.pl](/#pobierz) wklej token KSeF i NIP firmy.",
           "Wybierz miesiąc i rodzaj faktur – zakupowe, sprzedażowe albo obie.",
           "Pobierz paczkę ZIP (w XML albo PDF).",
           "Otwórz plik zestawienie.csv z paczki – Excel otworzy go dwuklikiem, z polskimi znakami i kwotami jako liczbami.",
@@ -260,7 +261,7 @@ export const guides: Guide[] = [
       {
         heading: "Masz plik XML jednej faktury",
         steps: [
-          "Otwórz konwerter XML → PDF na ksefast.pl i upuść w nim plik XML.",
+          "Otwórz [konwerter XML → PDF](/konwerter-xml-pdf-ksef) i upuść w nim plik XML.",
           "Pobierz gotowy PDF.",
           "Otwórz PDF i wydrukuj go jak każdy dokument (Ctrl+P).",
         ],
@@ -268,7 +269,7 @@ export const guides: Guide[] = [
       {
         heading: "Chcesz wydrukować wszystkie faktury z miesiąca",
         steps: [
-          "Na stronie głównej ksefast.pl wklej token KSeF i NIP firmy.",
+          "Na [stronie głównej](/#pobierz) wklej token KSeF i NIP firmy.",
           "Wybierz miesiąc, rodzaj faktur i format PDF.",
           "Pobierz paczkę ZIP i rozpakuj ją.",
           "Zaznacz wszystkie pliki PDF i wydrukuj je naraz – w Windows przez prawy przycisk myszy i „Drukuj”, jeśli Twój czytnik PDF to obsługuje.",
@@ -312,13 +313,13 @@ export const guides: Guide[] = [
           "Robi pauzy między fakturami (ok. 4,5 sekundy), żeby nie przekroczyć limitu minutowego.",
           "Po błędzie 429 czeka i ponawia pobieranie.",
           "Gdy wyczerpie się limit godzinowy, oddaje paczkę z tym, co już pobrano, i listą brakujących faktur w pliku BRAKUJACE.txt.",
-          "Przycisk „Dociągnij brakujące” pobiera resztę, gdy KSeF znów na to pozwoli.",
+          "Przycisk „Dociągnij brakujące” pobiera resztę, gdy KSeF znów na to pozwoli. Możesz też zamknąć kartę i wrócić później: w formularzu wskaż pobraną paczkę ZIP, a KSeFast pobierze tylko brakujące faktury.",
         ],
       },
       {
         heading: "Ile potrwa pobranie dużej liczby faktur",
         paragraphs: [
-          "Do 64 faktur zmieścisz się w kilku minutach. 200 faktur to ok. 3 godziny ze względu na limit godzinowy. Jeśli masz dużo dokumentów, pobieraj je co miesiąc zaraz po jego zakończeniu albo wybieraj krótsze okresy.",
+          "Do 64 faktur zmieścisz się w kilku minutach. 200 faktur to ok. 3 godziny ze względu na limit godzinowy. Jeśli masz dużo dokumentów, pobieraj je co miesiąc zaraz po jego zakończeniu, a zakupy i sprzedaż osobno.",
         ],
       },
     ],
@@ -342,7 +343,7 @@ export const guides: Guide[] = [
       {
         heading: "Sposób 2: wysyłasz paczkę ZIP",
         steps: [
-          "Na ksefast.pl wklej swój token KSeF i NIP.",
+          "Na [ksefast.pl](/#pobierz) wklej swój token KSeF i NIP.",
           "Wybierz zakończony miesiąc i zaznacz faktury zakupowe i sprzedażowe.",
           "Wybierz format, którego używa Twoja księgowa – zwykle XML do programu księgowego albo PDF do wglądu.",
           "Pobierz paczkę ZIP i prześlij ją księgowej.",
@@ -375,7 +376,7 @@ export const guides: Guide[] = [
       {
         heading: "Jak pobrać wszystkie faktury zakupowe za miesiąc",
         steps: [
-          "Na ksefast.pl wklej token KSeF i NIP firmy.",
+          "Na [ksefast.pl](/#pobierz) wklej token KSeF i NIP firmy.",
           "W polu „Co pobrać?” wybierz „Faktury zakupu” – albo obie strony naraz, jeśli potrzebujesz też sprzedaży.",
           "Wybierz miesiąc i format (XML albo PDF).",
           "Kliknij „Pobierz” i odbierz paczkę ZIP.",
@@ -416,7 +417,7 @@ export const guides: Guide[] = [
       {
         heading: "Jak archiwizować faktury co miesiąc",
         steps: [
-          "Po zakończeniu miesiąca wejdź na ksefast.pl i wklej token oraz NIP.",
+          "Po zakończeniu miesiąca wejdź na [ksefast.pl](/#pobierz) i wklej token oraz NIP.",
           "Zaznacz faktury zakupowe i sprzedażowe.",
           "Wybierz XML – to oryginał faktury. Jeśli chcesz też wersję do czytania, pobierz drugi raz w PDF.",
           "Zapisz paczkę ZIP w stałym miejscu, np. w folderze „Faktury/2026/10”, i zrób jej kopię zapasową.",
@@ -451,14 +452,14 @@ export const guides: Guide[] = [
         bullets: [
           "Program księgowy lub do fakturowania – większość importuje XML z KSeF i pokazuje fakturę na ekranie.",
           "Aplikacja Podatnika KSeF Ministerstwa Finansów – pokaże wizualizację pojedynczej faktury.",
-          "Konwerter XML → PDF na ksefast.pl – zamieni pliki XML, które już masz, na PDF bez tokena i bez wysyłania plików.",
+          "[Konwerter XML → PDF](/konwerter-xml-pdf-ksef) – zamieni pliki XML, które już masz, na PDF bez tokena i bez wysyłania plików.",
           "KSeFast – pobierze z KSeF cały miesiąc od razu jako PDF, oficjalnym generatorem MF.",
         ],
       },
       {
         heading: "Wiele faktur naraz",
         steps: [
-          "Na ksefast.pl wklej token KSeF i NIP.",
+          "Na [ksefast.pl](/#pobierz) wklej token KSeF i NIP.",
           "Wybierz miesiąc i format PDF.",
           "Pobierz paczkę ZIP – każda faktura będzie osobnym, czytelnym plikiem PDF.",
         ],

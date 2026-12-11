@@ -7,5 +7,5 @@
     "moduleResolution": "Bundler",
     "allowSyntheticDefaultImports": true
   },
-  "include": ["vite.config.ts", "src/content/guides.ts", "src/content/faqItems.ts", "src/content/home.ts", "src/content/privacyPolicy.ts"]
+  "include": ["vite.config.ts", "src/content/guides.ts", "src/content/faqItems.ts", "src/content/home.ts", "src/lib/inlineLinks.ts", "src/content/privacyPolicy.ts"]
 }

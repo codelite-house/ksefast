@@ -1,5 +1,13 @@
 import { useMutation } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
+import {
+  SUBJECT_FOLDERS,
+  SUBJECT_LABELS,
+  buildArchiveFileName,
+  describeScope,
+  describeSubjects,
+} from "../lib/downloadScope";
+import { formatMonth } from "../lib/monthLabels";
 import { downloadInvoiceBatch, type BatchStopReason } from "../lib/downloadInvoiceBatch";
 import { MAX_INVOICES_PER_EXPORT, fetchAllInvoiceMetadata } from "../lib/fetchAllInvoiceMetadata";
 import { authenticateWithToken } from "../lib/authenticateWithToken";
@@ -20,7 +28,6 @@ import type {
   DownloadInvoicesRequest,
   DownloadProgress,
   InvoiceMetadata,
-  SubjectType,
 } from "../types";
 
 const DOWNLOAD_CHUNK_SIZE = 25;
@@ -39,21 +46,6 @@ export const preloadArchiveService = () => {
   return archiveServicePromise;
 };
 
-/** Foldery w paczce, gdy pobieramy kilka ról naraz. */
-const SUBJECT_FOLDERS: Record<SubjectType, string> = {
-  Subject1: "sprzedaz",
-  Subject2: "zakupy",
-  Subject3: "podmiot3",
-  SubjectAuthorized: "upowazniony",
-};
-
-const SUBJECT_LABELS: Record<SubjectType, string> = {
-  Subject1: "sprzedaży",
-  Subject2: "zakupu",
-  Subject3: "podmiotu 3",
-  SubjectAuthorized: "podmiotu upoważnionego",
-};
-
 // Dłuższe `Retry-After` (limit godzinowy KSeF) kończy pobieranie częściowym ZIP-em zamiast czekania.
 const MAX_RATE_LIMIT_WAIT_SEC = 120;
 
@@ -68,6 +60,8 @@ export interface DownloadResult {
   blob: Blob;
   fileName: string;
   invoiceCount: number;
+  /** Co pobrano, np. „Faktury zakupu · Listopad 2026”. */
+  scopeLabel: string;
   /** Ile faktur pasowało do filtrów (przy dociąganiu: ile brakowało). */
   totalCount: number;
   /** Niepobrane faktury – ich numery są też w BRAKUJACE.txt w paczce. */
@@ -189,7 +183,11 @@ export const useDownloadInvoices = () => {
           : foundInvoices;
 
         if (allInvoices.length === 0) {
-          throw new Error("Brak faktur dla wybranych filtrów.");
+          throw new Error(
+            wanted
+              ? "Nie znaleziono brakujących faktur z tej paczki. Sprawdź, czy to token i NIP tej samej firmy."
+              : `Brak faktur ${describeSubjects(request.subjectTypes)} za ${formatMonth(new Date(request.dateFrom)).toLowerCase()}. Jeśli szukasz innych, zmień rodzaj faktur albo miesiąc.`,
+          );
         }
 
         const total = allInvoices.length;
@@ -197,6 +195,7 @@ export const useDownloadInvoices = () => {
         const archive = createArchiveBuilder(
           request.format,
           multiSubject ? (metadata) => folderByKsefNumber.get(metadata.ksefNumber) : undefined,
+          request,
         );
         const downloadMessage = (count: number) => `Pobieranie faktur… (${count}/${total})`;
 
@@ -242,13 +241,12 @@ export const useDownloadInvoices = () => {
 
         archive.setMissing(batch.missing);
         const blob = await archive.finalize();
-        const today = new Date().toISOString().slice(0, 10);
         const suffix = request.onlyKsefNumbers ? "-uzupelnienie" : batch.missing.length > 0 ? "-czesciowa" : "";
-        const scope = multiSubject ? "-zakupy-sprzedaz" : "";
 
         return {
           blob,
-          fileName: `ksefast-${request.format}${scope}-${today}${suffix}.zip`,
+          fileName: buildArchiveFileName(request, suffix),
+          scopeLabel: describeScope(request),
           invoiceCount: batch.downloadedCount,
           totalCount: total,
           missing: batch.missing,
@@ -269,16 +267,18 @@ export const useDownloadInvoices = () => {
     },
   });
 
-  // Ostrzeżenie przed zamknięciem karty w trakcie pobierania – pobrane faktury są tylko w pamięci.
+  // Ostrzeżenie przed zamknięciem karty w trakcie pobierania (pobrane faktury są tylko w pamięci)
+  // i dopóki zostały faktury do dociągnięcia.
+  const hasUnfinishedWork = mutation.isPending || (mutation.data?.missing.length ?? 0) > 0;
   useEffect(() => {
-    if (!mutation.isPending) return;
+    if (!hasUnfinishedWork) return;
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
       event.preventDefault();
       event.returnValue = "";
     };
     window.addEventListener("beforeunload", onBeforeUnload);
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
-  }, [mutation.isPending]);
+  }, [hasUnfinishedWork]);
 
   /** Zatrzymuje pobieranie; już pobrane faktury trafią do paczki. */
   const cancel = () => abortRef.current?.abort();
