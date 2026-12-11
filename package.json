@@ -14,7 +14,7 @@
     "test:cli": "pnpm --filter ksefast-proxy exec tsx --tsconfig ../cli/tsconfig.json --test ../cli/src/main.test.ts ../cli/src/download.test.ts ../cli/src/ksefRateLimit.test.ts ../cli/src/webLib.test.ts"
   },
   "devDependencies": {
-    "concurrently": "^9.0.1"
+    "concurrently": "^10.1.0"
   },
   "engines": {
     "node": ">=20"
