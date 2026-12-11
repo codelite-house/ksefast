@@ -5,7 +5,7 @@
 #
 # Builder na glibc, nie alpine: natywny parser Rollupa >= 4.6x na musl (mały stos wątków) pada
 # z "Code is nested too deeply" na @tanstack/react-query. Obraz wynikowy i tak jest nginx-alpine.
-FROM node:22-slim AS builder
+FROM node:25-slim AS builder
 WORKDIR /app
 
 # npm ci w workspace'ach wymaga package.json każdego workspace'u z lockfile'a.
