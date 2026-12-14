@@ -31,7 +31,7 @@ test("faktury kosztowe za listopad: od poradnika do paczki ZIP", async ({ page }
   await expect(page).toHaveURL(/\/#pobierz$/);
 
   await tokenField(page).fill(TOKEN);
-  await page.getByLabel(/^Numer NIP firmy/).fill(NIP);
+  await page.getByLabel(/^NIP firmy/).fill(NIP);
   await page.getByRole("radio", { name: "Listopad 2026" }).click();
   await page.getByRole("radio", { name: /^XML ZIP/ }).click();
   // Rodzaju faktur celowo nie wybieramy: domyślny mają być zakupy, potwierdzone przed pobraniem.
@@ -76,7 +76,7 @@ test("odrzucony token: komunikat po polsku, po poprawce pobranie się udaje", as
 
   await page.goto("/");
   await tokenField(page).fill("zly-token");
-  await page.getByLabel(/^Numer NIP firmy/).fill(NIP);
+  await page.getByLabel(/^NIP firmy/).fill(NIP);
   await submitButton(page).click();
 
   const alert = page.getByRole("alert").filter({ hasText: "Nie udało się pobrać faktur" });
@@ -84,9 +84,11 @@ test("odrzucony token: komunikat po polsku, po poprawce pobranie się udaje", as
   await expect(alert).toContainText("Token nie został znaleziony");
   expect(calls.queries).toEqual([]);
   // Nic nie trzeba wpisywać od nowa poza tokenem.
-  await expect(page.getByLabel(/^Numer NIP firmy/)).toHaveValue(NIP);
+  await expect(page.getByLabel(/^NIP firmy/)).toHaveValue(NIP);
 
   await tokenField(page).fill(TOKEN);
+  // Stary błąd dotyczył poprzedniego tokena: znika przy poprawce, jeszcze przed ponownym wysłaniem.
+  await expect(alert).toHaveCount(0);
   const downloadPromise = page.waitForEvent("download");
   await submitButton(page).click();
   const download = await downloadPromise;
@@ -96,4 +98,13 @@ test("odrzucony token: komunikat po polsku, po poprawce pobranie się udaje", as
   await expect(alert).toHaveCount(0);
   expect(calls.tokens).toEqual(["zly-token", TOKEN]);
   expect(calls.unexpected).toEqual([]);
+});
+
+test("zgoda przy pobieraniu prowadzi do warunków powierzenia w regulaminie", async ({ page }) => {
+  await page.goto("/#pobierz");
+  await page.getByRole("link", { name: "warunkami powierzenia danych z faktur" }).click();
+
+  await expect(page).toHaveURL(/\/regulamin#powierzenie$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Regulamin" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^6\. Powierzenie przetwarzania danych/ })).toBeInViewport();
 });

@@ -4,6 +4,7 @@ import AlertTitle from "@mui/material/AlertTitle";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import InputAdornment from "@mui/material/InputAdornment";
+import Link from "@mui/material/Link";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 
@@ -11,6 +12,7 @@ import { shine } from "../animations";
 import { useDownloadForm, type InvalidField } from "../hooks/useDownloadForm";
 import { preloadArchiveService } from "../hooks/useDownloadInvoices";
 import { KsefApiError } from "../services/apiClient";
+import { DPA_SECTION_ID, TERMS_PATH } from "../content/terms";
 import { brand } from "../theme";
 import type { DownloadFormat, SubjectChoice } from "../types";
 import AdvancedOptions from "./download/AdvancedOptions";
@@ -77,7 +79,7 @@ const DownloadForm = () => {
   const focusInvalid = (field: InvalidField) =>
     (field === "token" ? tokenInputRef : contextInputRef).current?.focus();
 
-  const accessDone = validation.tokenReady && validation.contextReady;
+  const accessDone = validation.tokenReady && validation.contextReady && validation.showValid;
   const missing = [
     !validation.tokenReady && "token",
     !validation.contextReady && "identyfikator firmy",
@@ -155,7 +157,7 @@ const DownloadForm = () => {
               },
               input: {
                 endAdornment:
-                  validation.contextReady && !validation.contextWarning ? (
+                  validation.contextReady && validation.showValid && !validation.contextWarning ? (
                     <InputAdornment position="end">
                       <CheckIcon sx={{ fontSize: 20, color: brand.green }} />
                     </InputAdornment>
@@ -261,7 +263,12 @@ const DownloadForm = () => {
           >
             {missing.length
               ? `Do pobrania brakuje: ${missing.join(", ")}.`
-              : "Token zaszyfrujemy lokalnie."}
+              : "Token zaszyfrujemy lokalnie. W paczce będzie też zestawienie.csv – lista faktur do otwarcia w Excelu."}
+          </Typography>
+          {/* Akceptacja regulaminu = zawarcie umowy powierzenia (art. 28 ust. 9 RODO dopuszcza formę elektroniczną). */}
+          <Typography variant="caption" color="text.secondary" sx={{ display: "block", textAlign: "center", mt: 0.5 }}>
+            Klikając przycisk, akceptujesz <Link href={TERMS_PATH}>regulamin</Link> wraz z{" "}
+            <Link href={`${TERMS_PATH}#${DPA_SECTION_ID}`}>warunkami powierzenia danych z faktur</Link>.
           </Typography>
         </Box>
       </Box>

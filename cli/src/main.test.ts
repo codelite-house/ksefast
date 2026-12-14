@@ -41,6 +41,11 @@ describe("parseCli", () => {
     assert.throws(() => parseCli([...base, "--token", "x"], ENV));
   });
 
+  test("adres KSeF tylko z listy środowisk: certyfikat do szyfrowania tokena nie przyjdzie z obcego serwera", () => {
+    assert.throws(() => parseCli([...base, "--base-url", "http://evil.example/v2"], ENV));
+    assert.equal(parsed([...base, "--env", "demo"]).baseUrl, KSEF_BASE_URLS.demo);
+  });
+
   test("walidacja argumentów", () => {
     assert.throws(() => parseCli(["download", "--nip", "123", "--month", "2026-10", "--out", "x"], ENV), /10 cyfr/);
     assert.throws(() => parseCli(["download", "--nip", "5265877635", "--month", "2026-13", "--out", "x"], ENV), /RRRR-MM/);

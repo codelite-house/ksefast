@@ -173,3 +173,7 @@ export const AlertIcon = makeIcon(
     <path d="M12 9v4M12 17h.01" />
   </>,
 );
+
+export const PauseIcon = makeIcon(<path d="M9 5v14M15 5v14" />);
+
+export const PlayIcon = makeIcon(<path d="m7 4 13 8-13 8z" />);

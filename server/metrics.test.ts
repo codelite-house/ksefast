@@ -7,7 +7,7 @@ test("resolveStep maps funnel routes and ignores everything else", () => {
   assert.equal(resolveStep("POST", "/api/auth/token", {}), "auth_token");
   assert.equal(resolveStep("POST", "/api/auth/redeem", {}), "auth_redeem");
   assert.equal(resolveStep("POST", "/api/invoices/download", {}), "invoice_download");
-  assert.equal(resolveStep("GET", "/api/invoices/download", {}), "invoice_download");
+  assert.equal(resolveStep("GET", "/api/invoices/download", {}), null, "the old GET route is gone");
   assert.equal(resolveStep("POST", "/api/contact/messages", {}), "contact_message");
   assert.equal(resolveStep("OPTIONS", "/api/auth/challenge", {}), null, "CORS preflight is not a step");
   assert.equal(resolveStep("GET", "/api/security/certificates", {}), null);

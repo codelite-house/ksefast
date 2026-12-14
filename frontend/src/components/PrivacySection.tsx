@@ -90,7 +90,7 @@ const PrivacySection = () => (
         Twój token KSeF <GradientText fast>zostaje u Ciebie</GradientText>
       </>
     }
-    subtitle="Nie znamy Twojego tokena KSeF i niczego nie przechowujemy. Faktury tylko przechodzą przez nasz serwer, a paczka powstaje na Twoim urządzeniu. Wolisz zero pośredników? Uruchom KSeFast u siebie albo użyj CLI."
+    subtitle="Nie znamy Twojego tokena KSeF i nie zapisujemy Twoich faktur. Faktury tylko przechodzą przez nasz serwer, a paczka powstaje na Twoim urządzeniu. Zapisujemy jedynie logi techniczne (7 dni, bez NIP-u i numerów faktur) i wiadomości z formularza kontaktowego. Wolisz zero pośredników? Uruchom KSeFast u siebie albo użyj CLI."
   >
     <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", lg: "minmax(0, 1.05fr) minmax(0, 1fr)" }, gap: { xs: 3, lg: 5 }, alignItems: "stretch" }}>
       <Box sx={{ display: "grid", gap: 2.5, alignContent: "start" }}>

@@ -35,7 +35,7 @@ const saveArchive = (result: DownloadResult) => {
 
 /** Stan, walidacja i wysyłka formularza pobierania faktur (widok: DownloadForm). */
 export const useDownloadForm = () => {
-  const [token, setToken] = useState("");
+  const [token, setTokenState] = useState("");
   const [contextType, setContextTypeState] = useState<ContextIdentifierType>("Nip");
   const [contextValue, setContextValueState] = useState("");
   const [subjectType, setSubjectType] = useState<SubjectChoice>("Subject2");
@@ -63,6 +63,8 @@ export const useDownloadForm = () => {
 
   const tokenReady = token.trim().length > 0;
   const contextReady = !contextValidationError;
+  // ✓ znaczy „format w porządku”. Po odrzuceniu przez KSeF nie wiemy, które pole jest złe, więc go nie pokazujemy.
+  const showValid = !download.isError;
 
   const selectedMonthData =
     monthLabels.find((month) => month.label === selectedMonth) ?? defaultMonth;
@@ -75,13 +77,25 @@ export const useDownloadForm = () => {
     format,
   };
 
+  // Błąd poprzedniej próby (np. odrzucony token) dotyczy starych danych: znika przy pierwszej poprawce.
+  const clearStaleError = () => {
+    if (download.isError) resetDownload();
+  };
+
+  const setToken = (value: string) => {
+    clearStaleError();
+    setTokenState(value);
+  };
+
   const setContextType = (value: ContextIdentifierType) => {
+    clearStaleError();
     setContextTypeState(value);
     setContextValueState("");
     setContextValueTouched(false);
   };
 
   const setContextValue = (value: string) => {
+    clearStaleError();
     // Dla NIP przyjmujemy też wklejone "123-456-32-18" – zostają same cyfry.
     setContextValueState(contextType === "Nip" ? value.replace(/\D/g, "").slice(0, 10) : value);
     setContextValueTouched(true);
@@ -168,6 +182,7 @@ export const useDownloadForm = () => {
       tokenError,
       tokenReady,
       contextReady,
+      showValid,
     },
     scopeLabel: describeScope(scope),
     format: scope.format,

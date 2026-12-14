@@ -28,7 +28,7 @@ export const heroLead: TextPart[] = [
 
 export const heroTrustPoints = [
   "Token szyfrowany w Twojej przeglądarce",
-  "ZIP i PDF powstają lokalnie, serwer niczego nie zapisuje",
+  "ZIP i PDF powstają lokalnie, serwer nie zapisuje faktur ani tokena",
   "Otwarty kod – sprawdzisz go na GitHubie",
 ] as const;
 

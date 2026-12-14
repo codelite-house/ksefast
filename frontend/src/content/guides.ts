@@ -159,7 +159,7 @@ export const guides: Guide[] = [
         heading: "Czy to bezpieczne?",
         bullets: [
           "Token jest szyfrowany w przeglądarce i nigdzie nie jest zapisywany.",
-          "Paczka ZIP i pliki PDF powstają na Twoim komputerze, serwer niczego nie przechowuje.",
+          "Paczka ZIP i pliki PDF powstają na Twoim komputerze, serwer nie zapisuje faktur ani tokena.",
           "Kod KSeFast jest otwarty – możesz go sprawdzić na GitHubie albo uruchomić u siebie.",
         ],
       },

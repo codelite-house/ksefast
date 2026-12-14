@@ -20,37 +20,54 @@ interface TokenFieldProps {
 
 const TokenField = ({ value, error, onChange, onBlur, inputRef }: TokenFieldProps) => {
   const [visible, setVisible] = useState(false);
+  const [pasteError, setPasteError] = useState<string | null>(null);
   const canPaste = typeof navigator !== "undefined" && !!navigator.clipboard?.readText;
   const filled = value.trim().length > 0;
+  const message = error ?? pasteError;
 
   const handlePaste = async () => {
     try {
       const text = await navigator.clipboard.readText();
-      if (text.trim()) onChange(text.trim());
+      if (text.trim()) {
+        setPasteError(null);
+        onChange(text.trim());
+      } else {
+        setPasteError("Schowek jest pusty. Skopiuj token z portalu MF i spróbuj ponownie.");
+      }
     } catch {
-      // Brak zgody na odczyt schowka – użytkownik wklei token ręcznie (Ctrl+V).
+      setPasteError("Przeglądarka nie dała dostępu do schowka. Wklej token skrótem Ctrl+V (na Macu Cmd+V).");
     }
+  };
+
+  const handleChange = (next: string) => {
+    setPasteError(null);
+    onChange(next);
   };
 
   return (
     <TextField
       label="Token KSeF"
       value={value}
-      onChange={(event) => onChange(event.target.value)}
+      onChange={(event) => handleChange(event.target.value)}
       onBlur={onBlur}
       type={visible ? "text" : "password"}
       placeholder="Wklej token KSeF"
-      error={!!error}
+      error={!!message}
       helperText={
         <>
-          {error && (
+          {message && (
             <Box component="span" sx={{ display: "block" }}>
-              {error}
+              {message}
             </Box>
           )}
           {/* Link do instrukcji także przy błędzie – wtedy jest najbardziej potrzebny. */}
           <Box component="span" sx={{ color: "text.secondary" }}>
-            {!error && "Zaszyfrowany lokalnie, zanim opuści przeglądarkę. "}
+            {!message && (
+              <>
+                Wygląda tak: <Box component="span" sx={{ fontFamily: "ui-monospace, Consolas, monospace" }}>20261101-EC-…|nip-1234563218|…</Box>.
+                Zaszyfrowany lokalnie, zanim opuści przeglądarkę. Zapisz go w menedżerze haseł – przyda się za miesiąc.{" "}
+              </>
+            )}
             <Link href={TOKEN_GUIDE_PATH} target="_blank" rel="noopener">
               Nie masz tokena? Instrukcja krok po kroku
             </Link>
@@ -61,11 +78,10 @@ const TokenField = ({ value, error, onChange, onBlur, inputRef }: TokenFieldProp
       fullWidth
       inputRef={inputRef}
       slotProps={{
+        // Menedżer haseł może zapamiętać i podsunąć token – poradnik zaleca go tam trzymać.
         htmlInput: {
-          autoComplete: "off",
+          autoComplete: "current-password",
           spellCheck: false,
-          "data-1p-ignore": true,
-          "data-lpignore": "true",
         },
         input: {
           startAdornment: (

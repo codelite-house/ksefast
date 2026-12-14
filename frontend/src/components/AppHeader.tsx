@@ -7,10 +7,11 @@ import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 
 import { CONVERTER_PATH } from "../content/guides";
+import { setMotionPaused, useMotionPaused } from "../hooks/useMotionPaused";
 import { useScrollProgress } from "../hooks/useScrollProgress";
 import { brand } from "../theme";
 import BrandMark from "./ui/BrandMark";
-import { GithubIcon, MenuIcon } from "./ui/icons";
+import { GithubIcon, MenuIcon, PauseIcon, PlayIcon } from "./ui/icons";
 
 const NAV_LINKS = [
   { href: "/#jak-to-dziala", label: "Jak to działa" },
@@ -25,6 +26,7 @@ const NAV_LINKS = [
 const AppHeader = () => {
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
   const progressRef = useScrollProgress<HTMLDivElement>();
+  const motionPaused = useMotionPaused();
 
   return (
     <Box
@@ -89,6 +91,16 @@ const AppHeader = () => {
 
         <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
           <IconButton
+            onClick={() => setMotionPaused(!motionPaused)}
+            aria-pressed={motionPaused}
+            aria-label="Zatrzymaj animacje"
+            title={motionPaused ? "Wznów animacje" : "Zatrzymaj animacje"}
+            // Na najwęższych ekranach przycisk jest w menu – inaczej nagłówek się nie mieści.
+            sx={{ display: { xs: "none", sm: "inline-flex" }, color: "text.secondary", "&:hover": { color: "text.primary" } }}
+          >
+            {motionPaused ? <PlayIcon /> : <PauseIcon />}
+          </IconButton>
+          <IconButton
             component="a"
             href="https://github.com/codelite-house/ksefast"
             target="_blank"
@@ -133,6 +145,15 @@ const AppHeader = () => {
                 {link.label}
               </MenuItem>
             ))}
+            <MenuItem
+              onClick={() => {
+                setMotionPaused(!motionPaused);
+                setMenuAnchor(null);
+              }}
+              sx={{ display: { sm: "none" } }}
+            >
+              {motionPaused ? "Wznów animacje" : "Zatrzymaj animacje"}
+            </MenuItem>
           </Menu>
         </Box>
       </Box>

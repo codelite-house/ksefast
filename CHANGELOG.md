@@ -10,6 +10,7 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.0.0/).
 
 ### Dodano
 
+- Regulamin `/regulamin` (`frontend/src/content/terms.ts`) z umową powierzenia przetwarzania danych z faktur (art. 28 ust. 3 RODO, rozdział `#powierzenie`) i listą dalszych podmiotów przetwarzających (Contabo). Akceptacja kliknięciem przycisku pobierania – informacja z linkami pod przyciskiem. Polityka prywatności (pkt 3) odsyła do warunków powierzenia; link w stopce, w statycznym HTML i w sitemapie. Regulamin spełnia też wymogi ustawy o świadczeniu usług drogą elektroniczną (m.in. zagrożenia, reklamacje). Polityka i regulamin korzystają ze wspólnego `LegalDocumentPage`; z pkt 3 polityki usunięto podstawę art. 6 ust. 1 lit. b, bo dla danych z faktur wskazuje ją administrator
 - Dokańczanie niepełnej paczki po zamknięciu karty: w formularzu wskazujesz pobrany ZIP, a KSeFast pobiera tylko brakujące faktury (filtry i lista są w `manifest.json`, bez NIP-u). Wcześniej ponowne pobranie miesiąca stawało na tych samych 64 fakturach
 - Ostrzeżenie o limicie 64 faktur na godzinę na początku pobierania oraz przed utratą listy brakujących (zamknięcie karty, „Pobierz kolejny miesiąc”); nieudane dociąganie nie gubi już listy
 - Menu na telefonie i tablecie, pozycje „Poradniki” i „Kontakt” w nagłówku, „Kontakt” w stopce; odwołania w poradnikach są linkami (także w statycznym HTML)
@@ -58,13 +59,26 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.0.0/).
 
 ### Bezpieczeństwo
 
+- Zepsuty JSON i body ponad 100 kB w `POST /api/*` dostają krótki JSON (400/413) zamiast HTML-a ze stack trace'em; obraz backendu ma `NODE_ENV=production`
+- Odpowiedź formularza kontaktowego zawiera tylko `id` wiadomości – wewnętrzne pola contact-service (`publicToken`, `siteId`…) nie trafiają do przeglądarki
+- CLI: usunięto nieudokumentowane `--base-url`. Adres KSeF (i certyfikat do szyfrowania tokena) pochodzi wyłącznie z `--env prod|demo`
+- `zestawienie.csv`: neutralizacja formuł w każdej kolumnie (także „Plik w paczce” i po wiodących spacjach), cytowanie przecinków; ujemne kwoty zostają liczbami
+- Konwerter XML → PDF: nazwy plików w ZIP-ie bez `\`, `/` i wiodących kropek
+- `concurrently` 9.2.5 (shell-quote) i `vite` 6.4.6 (tylko dev)
 - Nagłówki bezpieczeństwa na stronie i API (`frontend/nginx-security-headers.conf`, dołączany w każdym bloku `location`): CSP, HSTS, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`. Strony, na której wkleja się token KSeF, nie da się osadzić w obcej ramce, a skrypt spoza domeny się nie uruchomi. Serwer nie wysyła już `x-powered-by`
 
 ### Zmieniono
 
 - Opisy prywatności w README, `SECURITY.md`, sekcji "Prywatność" i FAQ zgodne z tym, co robi kod: szyfrowany jest długoterminowy token KSeF, a tymczasowy token sesji oraz faktury przechodzą przez serwer pośredniczący w tranzycie (TLS), bez zapisu. Usunięto zdania "faktura nigdy nie dotyka zewnętrznego serwera", "serwer widzi tylko zaszyfrowany blob" i "serwer nie loguje". Wskazano operatora wersji hostowanej i opcje bez pośrednika (własny `docker compose up`, CLI)
 - Proxy nie przekazuje przeglądarce `refreshToken` z `/auth/token/redeem` (aplikacja go nie używa)
-- Pobranie faktury idzie przez `POST /api/invoices/download` z numerem KSeF w treści – numer (zawiera NIP sprzedawcy) nie trafia już do logów dostępowych nginx/ingress. `GET ?ksefNumber=` działa dalej dla kart otwartych przed aktualizacją
+- Pobranie faktury idzie przez `POST /api/invoices/download` z numerem KSeF w treści – numer (zawiera NIP sprzedawcy) nie trafia już do logów dostępowych nginx/ingress. Stara trasa `GET ?ksefNumber=` została usunięta
+- Log dostępowy nginx zgodny z polityką prywatności (pkt 5): IP, czas, metoda, ścieżka bez parametrów, status, przeglądarka (wcześniej pełny `$request` z query stringiem)
+- Nieznany adres zwraca 404 ze stroną „Nie ma takiej strony” (wcześniej stronę główną ze statusem 200); `/poradnik/` przekierowuje na `/poradnik`
+- Teksty „serwer niczego nie zapisuje/przechowuje” zastąpione dokładnym „nie zapisuje faktur ani tokena”; sekcja Prywatność wymienia logi (7 dni) i formularz kontaktowy. Polityka pkt 3: token odświeżania serwer odrzuca (wcześniej „zostaje na serwerze”)
+- Dostępność: przycisk „Zatrzymaj animacje” w nagłówku (WCAG 2.2.2, na telefonie w menu); odliczanie limitu KSeF i licznik faktur poza regionem `role="status"` (czytnik nie ogłasza ich co sekundę); widoczny fokus i napis „zmienione” w „Opcjach zaawansowanych”; konwerter ogłasza wynik partii i informuje o plikach ponad limit 200; polska lokalizacja MUI („Zamknij”); w statycznym HTML cel linku `#pobierz` i `<noscript>`
+- Formularz: błąd logowania znika przy poprawce pola, a ✓ nie są pokazywane po odrzuceniu przez KSeF; wzór tokena przy polu; pole tokena działa z menedżerem haseł; „Wklej” mówi, czemu się nie udało; pole NIP podpowiada biurom rachunkowym wpisanie NIP-u klienta; informacja o `zestawienie.csv` przed pobraniem i rada o zachowaniu tokena po pobraniu
+- „Opcje zaawansowane”: opisy pól, „Miesiąc liczony według daty” z przykładem, rola tylko dla Podmiotu 3 i upoważnionego (sprzedaż/zakupy wybierają karty), „Identyfikator wewnętrzny” zamiast „InternalId”
+- Konwerter: osobne komunikaty dla PDF-a, pliku spoza XML i obcego XML-a; jaśniejsza notka o braku kodu QR; wyłączony przycisk wygląda na wyłączony
 - Formularz kontaktowy nie wysyła już `userAgent` przeglądarki
 - FAQ przepisane na to, co aplikacja faktycznie robi: usunięto pytania o powiadomienia o nowych fakturach i wyszukiwanie faktury (tych funkcji nie ma), o "archiwizację" oraz zapewnienie "bezpieczniejsze niż w banku"; zdublowane pytania scalono, dodano "Skąd wziąć token KSeF?", poprawiono odpowiedź o limitach (zamiast nieaktualnego "maksymalnie 50 faktur"). Kafelek "Szybkie szukanie" zastąpiono "Cały miesiąc jednym kliknięciem"
 - Usunięto z formularza przełącznik "Produkcja/Demo" – od 17.08 serwer ignoruje parametr `?environment=` i środowisko KSeF wybiera wyłącznie zmienną `KSEF_ENV` (staging = test, produkcja = prawdziwy KSeF), więc przełącznik nic nie robił i wprowadzał w błąd

@@ -3,6 +3,7 @@ import Box from "@mui/material/Box";
 import logoAnimated from "../../images/logo/ksefast-logo-animated-dark.svg";
 import logoLoader from "../../images/logo/ksefast-logo-loader-dark.svg";
 import logoStatic from "../../images/logo/ksefast-logo-dark.svg";
+import { useMotionPaused } from "../../hooks/useMotionPaused";
 
 type BrandMarkVariant = "animated" | "static" | "loader";
 
@@ -29,15 +30,20 @@ const ASPECT = 2170 / 770;
  * Logo KSeFast (wariant na ciemne tło). Animacje są wbudowane w pliki SVG
  * i same wyłączają się przy `prefers-reduced-motion`.
  */
-const BrandMark = ({ size = 56, variant = "animated" }: BrandMarkProps) => (
-  <Box
-    component="img"
-    src={SOURCES[variant]}
-    alt="KSeFast"
-    width={Math.round(size * ASPECT)}
-    height={size}
-    sx={{ display: "block", height: size, width: "auto", maxWidth: "100%" }}
-  />
-);
+const BrandMark = ({ size = 56, variant = "animated" }: BrandMarkProps) => {
+  // Animacji w pliku SVG nie zatrzyma CSS strony, więc po „Zatrzymaj animacje” pętla zmienia się w logo statyczne.
+  const motionPaused = useMotionPaused();
+  const source = variant === "loader" && motionPaused ? "static" : variant;
+  return (
+    <Box
+      component="img"
+      src={SOURCES[source]}
+      alt="KSeFast"
+      width={Math.round(size * ASPECT)}
+      height={size}
+      sx={{ display: "block", height: size, width: "auto", maxWidth: "100%" }}
+    />
+  );
+};
 
 export default BrandMark;

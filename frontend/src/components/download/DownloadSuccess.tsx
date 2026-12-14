@@ -106,13 +106,16 @@ const PartialSummary = ({ result, onDownloadMissing }: Omit<DownloadSuccessProps
         <AlertIcon sx={{ fontSize: 40 }} />
       </Box>
 
-      <Typography component="h3" sx={{ mt: 2.5, fontWeight: 800, fontSize: "1.45rem", letterSpacing: "-0.02em" }}>
-        Pobrano {result.invoiceCount} z {result.totalCount} faktur
-      </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mt: 0.75 }}>
-        <b>{result.scopeLabel}</b>. {partialReason(result)} Paczka <b>{result.fileName}</b> zawiera wszystko, co już pobrano, a lista {missingCount}{" "}
-        brakujących jest w pliku <b>BRAKUJACE.txt</b>.
-      </Typography>
+      {/* Region na żywo bez przycisku z odliczaniem – inaczej czytnik ogłaszałby go co sekundę. */}
+      <Box role="status">
+        <Typography component="h3" sx={{ mt: 2.5, fontWeight: 800, fontSize: "1.45rem", letterSpacing: "-0.02em" }}>
+          Pobrano {result.invoiceCount} z {result.totalCount} faktur
+        </Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 0.75 }}>
+          <b>{result.scopeLabel}</b>. {partialReason(result)} Paczka <b>{result.fileName}</b> zawiera wszystko, co już pobrano, a lista {missingCount}{" "}
+          brakujących jest w pliku <b>BRAKUJACE.txt</b>.
+        </Typography>
+      </Box>
 
       <Box sx={{ mt: 3, display: "flex", gap: 1.25, justifyContent: "center", flexWrap: "wrap" }}>
         <Button
@@ -140,7 +143,7 @@ const DownloadSuccess = ({ result, onReset, onDownloadMissing }: DownloadSuccess
   const partial = result.missing.length > 0;
 
   return (
-    <Box role="status" sx={{ position: "relative", textAlign: "center", py: 2 }}>
+    <Box sx={{ position: "relative", textAlign: "center", py: 2 }}>
       {partial ? (
         <PartialSummary result={result} onDownloadMissing={onDownloadMissing} />
       ) : (
@@ -180,11 +183,16 @@ const DownloadSuccess = ({ result, onReset, onDownloadMissing }: DownloadSuccess
             <CheckIcon sx={{ fontSize: 44, strokeWidth: 3 }} />
           </Box>
 
-          <Typography component="h3" sx={{ mt: 2.5, fontWeight: 800, fontSize: "1.55rem", letterSpacing: "-0.02em" }}>
-            Gotowe! Pobrano {result.invoiceCount} {pluralizeInvoices(result.invoiceCount)}
-          </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.75 }}>
-            <b>{result.scopeLabel}</b>. Paczka <b>{result.fileName}</b> jest już w folderze pobranych plików. W środku jest też <b>zestawienie.csv</b> do Excela. Paczka powstała w Twojej przeglądarce, a serwer niczego nie zapisał.
+          <Box role="status">
+            <Typography component="h3" sx={{ mt: 2.5, fontWeight: 800, fontSize: "1.55rem", letterSpacing: "-0.02em" }}>
+              Gotowe! Pobrano {result.invoiceCount} {pluralizeInvoices(result.invoiceCount)}
+            </Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.75 }}>
+              <b>{result.scopeLabel}</b>. Paczka <b>{result.fileName}</b> jest już w folderze pobranych plików. W środku jest też <b>zestawienie.csv</b> do Excela. Paczka powstała w Twojej przeglądarce, a serwer nie zapisał ani faktur, ani tokena.
+            </Typography>
+          </Box>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+            Za miesiąc użyjesz tego samego tokena KSeF – zapisz go w menedżerze haseł, żeby nie generować nowego.
           </Typography>
         </>
       )}

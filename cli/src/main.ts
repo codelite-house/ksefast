@@ -53,7 +53,6 @@ export const parseCli = (argv: string[], env: NodeJS.ProcessEnv): ParsedCli | "h
       "xml-dir": { type: "string" },
       "max-downloads": { type: "string", default: "60" },
       "pause-ms": { type: "string", default: "4500" },
-      "base-url": { type: "string" },
       "dry-run": { type: "boolean", default: false },
       help: { type: "boolean", short: "h", default: false },
     },
@@ -109,7 +108,8 @@ export const parseCli = (argv: string[], env: NodeJS.ProcessEnv): ParsedCli | "h
       dryRun: values["dry-run"],
       maxDownloads,
     },
-    baseUrl: values["base-url"] ?? KSEF_BASE_URLS[environment],
+    // Adres tylko z listy KSeF: stamtąd przychodzi certyfikat, którym szyfrujemy token.
+    baseUrl: KSEF_BASE_URLS[environment],
     pauseMs,
   };
 };

@@ -17,6 +17,7 @@ import {
 } from "./src/content/home";
 import { isExternalLink, parseInlineLinks } from "./src/lib/inlineLinks";
 import { PRIVACY_POLICY_PATH } from "./src/content/privacyPolicy";
+import { TERMS_PATH } from "./src/content/terms";
 
 const SITE_URL = "https://ksefast.pl";
 
@@ -94,15 +95,24 @@ const renderHomeBody = () => {
     `<h1>${escapeHtml(heroTitle)} ${escapeHtml(heroTitleAccent)}</h1>` +
     `<p>${lead}</p><ul>${trust}</ul>` +
     `<p><a href="#pobierz">Pobierz faktury z KSeF – za darmo, bez rejestracji</a></p>` +
+    // Cel linku wyżej. Formularz to React: bez JavaScriptu zostaje tylko wyjaśnienie.
+    `<section id="pobierz"><h2>Pobierz faktury</h2>` +
+    `<p>Formularz pobierania działa w przeglądarce z włączonym JavaScriptem: token jest szyfrowany, ` +
+    `a paczka ZIP tworzona na Twoim komputerze. Jeśli go nie widzisz, włącz JavaScript i odśwież stronę.</p></section>` +
     `<section id="jak-to-dziala"><h2>${escapeHtml(`${howItWorksTitle.lead} ${howItWorksTitle.accent} ${howItWorksTitle.tail}`)}</h2>` +
     `<ol>${steps}</ol><ul>${benefits}</ul></section>` +
     `<section id="faq"><h2>Najczęstsze pytania</h2>${faq}</section>` +
     `<nav aria-label="Poradniki"><h2>Poradniki KSeF</h2><ul>${guideLinks}</ul></nav>` +
-    `<p><a href="${PRIVACY_POLICY_PATH}">Polityka prywatności</a></p>` +
+    `<p><a href="${PRIVACY_POLICY_PATH}">Polityka prywatności</a> · <a href="${TERMS_PATH}">Regulamin</a></p>` +
     `<script type="application/ld+json">${faqJsonLd}</script>` +
     `</main>`
   );
 };
+
+const renderNotFoundBody = () =>
+  `<main><h1>Nie ma takiej strony</h1>` +
+  `<p>Adres jest błędny albo strona została przeniesiona.</p>` +
+  `<p><a href="/">Przejdź do pobierania faktur z KSeF</a></p></main>`;
 
 /**
  * Przy buildzie zapisuje <slug>.html dla każdego poradnika (oraz statyczną stronę główną): własny title, description, canonical,
@@ -135,14 +145,27 @@ const guidePages = (): Plugin => ({
       fs.writeFileSync(path.join(outDir, `${guide.slug}.html`), html);
     }
 
-    // Polityka prywatności dostaje pustą powłokę SPA (nginx: try_files $uri.html), żeby nie serwować
-    // pod jej adresem statycznej treści strony głównej. Canonical wskazuje na właściwy adres.
-    const privacyUrl = `${SITE_URL}${PRIVACY_POLICY_PATH}`;
+    // Polityka prywatności i regulamin dostają pustą powłokę SPA (nginx: try_files $uri.html), żeby nie
+    // serwować pod ich adresem statycznej treści strony głównej. Canonical wskazuje na właściwy adres.
+    for (const legalPath of [PRIVACY_POLICY_PATH, TERMS_PATH]) {
+      const legalUrl = `${SITE_URL}${legalPath}`;
+      fs.writeFileSync(
+        path.join(outDir, `${legalPath.slice(1)}.html`),
+        template
+          .replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${legalUrl}$2`)
+          .replace(/(<meta property="og:url" content=")[^"]*(")/, `$1${legalUrl}$2`),
+      );
+    }
+
+    // Strona błędu 404 (nginx: error_page 404). Bez indeksowania i bez canonical do strony głównej.
     fs.writeFileSync(
-      path.join(outDir, `${PRIVACY_POLICY_PATH.slice(1)}.html`),
+      path.join(outDir, "404.html"),
       template
-        .replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${privacyUrl}$2`)
-        .replace(/(<meta property="og:url" content=")[^"]*(")/, `$1${privacyUrl}$2`),
+        .replace(/<title>[\s\S]*?<\/title>/, "<title>Nie ma takiej strony | KSeFast</title>")
+        .replace(/(<meta name="robots" content=")[^"]*(")/, "$1noindex$2")
+        .replace(/\s*<link rel="canonical" href="[^"]*" \/>/, "")
+        .replace(/\s*<meta property="og:url" content="[^"]*" \/>/, "")
+        .replace('<div id="root"></div>', `<div id="root">${renderNotFoundBody()}</div>`),
     );
 
     // Strona główna na końcu – poradniki i polityka biorą szablon z pustym #root.
@@ -155,7 +178,8 @@ const guidePages = (): Plugin => ({
     const urls = [
       { loc: `${SITE_URL}/`, changefreq: "weekly", priority: "1.0" },
       ...guides.map((guide) => ({ loc: `${SITE_URL}/${guide.slug}`, changefreq: "monthly", priority: "0.8" })),
-      { loc: `${SITE_URL}/polityka-prywatnosci`, changefreq: "yearly", priority: "0.3" },
+      { loc: `${SITE_URL}${PRIVACY_POLICY_PATH}`, changefreq: "yearly", priority: "0.3" },
+      { loc: `${SITE_URL}${TERMS_PATH}`, changefreq: "yearly", priority: "0.3" },
     ];
     const sitemap =
       '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +

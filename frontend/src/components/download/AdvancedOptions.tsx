@@ -19,6 +19,14 @@ interface AdvancedOptionsProps {
   onDateTypeChange: (value: DateType) => void;
 }
 
+const CARDS_VALUE = "cards";
+
+const DATE_TYPE_HELP: Record<DateType, string> = {
+  Invoicing: "Data nadania numeru KSeF. Faktura z 31.10 wysłana 2.11 trafi do listopada.",
+  Issue: "Data z faktury (pole P_1). Faktura z 31.10 wysłana 2.11 trafi do października.",
+  PermanentStorage: "Data trwałego zapisu w KSeF – zwykle chwilę po przyjęciu.",
+};
+
 const AdvancedOptions = ({
   contextType,
   subjectType,
@@ -28,7 +36,8 @@ const AdvancedOptions = ({
   onDateTypeChange,
 }: AdvancedOptionsProps) => {
   const [open, setOpen] = useState(false);
-  const changed = contextType !== "Nip" || dateType !== "Invoicing" || subjectType === "Subject3" || subjectType === "SubjectAuthorized";
+  const otherSubject = subjectType === "Subject3" || subjectType === "SubjectAuthorized";
+  const changed = contextType !== "Nip" || dateType !== "Invoicing" || otherSubject;
 
   return (
     <Box>
@@ -45,6 +54,7 @@ const AdvancedOptions = ({
           borderRadius: 1,
           color: "text.secondary",
           "&:hover": { color: "text.primary" },
+          "&.Mui-focusVisible": { outline: `2px solid ${brand.sky}`, outlineOffset: 2, color: "text.primary" },
         }}
       >
         <ChevronDownIcon
@@ -54,11 +64,13 @@ const AdvancedOptions = ({
           Opcje zaawansowane
         </Typography>
         {changed && (
-          <Box
+          <Typography
             component="span"
-            aria-label="zmienione ustawienia"
-            sx={{ width: 7, height: 7, borderRadius: "50%", bgcolor: brand.amber }}
-          />
+            variant="caption"
+            sx={{ px: 0.75, borderRadius: 1, fontWeight: 700, color: brand.amber, border: "1px solid", borderColor: brand.amber }}
+          >
+            zmienione
+          </Typography>
         )}
       </ButtonBase>
 
@@ -70,37 +82,45 @@ const AdvancedOptions = ({
               label="Rodzaj identyfikatora"
               value={contextType}
               onChange={(event) => onContextTypeChange(event.target.value as ContextIdentifierType)}
+              helperText="Prawie zawsze NIP. Pozostałe: oddziały i jednostki wewnętrzne, firmy z UE, sieć Peppol."
               fullWidth
             >
               <MenuItem value="Nip">NIP</MenuItem>
-              <MenuItem value="InternalId">InternalId</MenuItem>
+              <MenuItem value="InternalId">Identyfikator wewnętrzny</MenuItem>
               <MenuItem value="NipVatUe">NIP VAT UE</MenuItem>
               <MenuItem value="PeppolId">Peppol ID</MenuItem>
             </TextField>
             <TextField
               select
-              label="Typ daty"
+              label="Miesiąc liczony według daty"
               value={dateType}
               onChange={(event) => onDateTypeChange(event.target.value as DateType)}
+              helperText={DATE_TYPE_HELP[dateType]}
               fullWidth
             >
-              <MenuItem value="Invoicing">Przyjęcie w KSeF</MenuItem>
-              <MenuItem value="Issue">Data wystawienia</MenuItem>
-              <MenuItem value="PermanentStorage">Trwały zapis</MenuItem>
+              <MenuItem value="Invoicing">Przyjęcia w KSeF</MenuItem>
+              <MenuItem value="Issue">Wystawienia faktury</MenuItem>
+              <MenuItem value="PermanentStorage">Trwałego zapisu w KSeF</MenuItem>
             </TextField>
           </Box>
+          {/* Sprzedawca/nabywca są wybierane kartami „Rodzaj faktur” – tu tylko pozostałe role. */}
           <TextField
             select
-            label="Rola w wyszukiwaniu"
-            value={subjectType}
-            onChange={(event) => onSubjectTypeChange(event.target.value as SubjectChoice)}
+            label="Inna rola na fakturze"
+            value={otherSubject ? subjectType : CARDS_VALUE}
+            onChange={(event) =>
+              onSubjectTypeChange(event.target.value === CARDS_VALUE ? "Subject2" : (event.target.value as SubjectChoice))
+            }
+            helperText={
+              otherSubject
+                ? "Ta rola zastępuje wybór z kart „Rodzaj faktur”."
+                : "Tylko gdy na fakturze nie jesteś ani sprzedawcą, ani nabywcą."
+            }
             fullWidth
           >
-            <MenuItem value="Subject1">Podmiot 1 / sprzedawca</MenuItem>
-            <MenuItem value="Subject2">Podmiot 2 / nabywca</MenuItem>
-            <MenuItem value="Both">Podmiot 1 + 2 (sprzedaż i zakupy)</MenuItem>
-            <MenuItem value="Subject3">Podmiot 3</MenuItem>
-            <MenuItem value="SubjectAuthorized">Podmiot upoważniony</MenuItem>
+            <MenuItem value={CARDS_VALUE}>Brak – według kart „Rodzaj faktur”</MenuItem>
+            <MenuItem value="Subject3">Podmiot 3 – np. odbiorca, płatnik, faktor</MenuItem>
+            <MenuItem value="SubjectAuthorized">Podmiot upoważniony – np. komornik, organ egzekucyjny</MenuItem>
           </TextField>
         </Box>
       </Collapse>

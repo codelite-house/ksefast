@@ -62,7 +62,7 @@ test("POST /api/contact/messages forwards payload to contact service", async () 
     }
 
     capturedRequest = request;
-    return new Response(JSON.stringify({ submissionId: "abc-123" }), {
+    return new Response(JSON.stringify({ id: "abc-123", publicToken: "internal", siteId: "site-1" }), {
       status: 201,
       headers: { "Content-Type": "application/json" },
     });
@@ -89,7 +89,7 @@ test("POST /api/contact/messages forwards payload to contact service", async () 
     });
 
     assert.equal(response.status, 201);
-    assert.deepEqual(await response.json(), { submissionId: "abc-123" });
+    assert.deepEqual(await response.json(), { id: "abc-123" }, "only the id leaves the proxy");
 
     assert.ok(capturedRequest);
     assert.equal(capturedRequest.url, "http://contact-service.example/contact");
@@ -163,7 +163,7 @@ test("POST /api/contact/messages uses bearer token when configured", async () =>
     });
 
     assert.equal(response.status, 201);
-    assert.deepEqual(await response.json(), { submissionId: "jwt-abc-123" });
+    assert.deepEqual(await response.json(), {}, "fields other than id are not passed through");
 
     assert.ok(capturedRequest);
     assert.equal(capturedRequest.headers.get("authorization"), "Bearer jwt-token-123");
@@ -768,6 +768,44 @@ test("POST /api/invoices/download: ksefNumber from the body goes to the KSeF pat
   }
 });
 
+test("GET /api/invoices/download with ?ksefNumber= no longer exists", async () => {
+  const { port, close } = await startServer();
+  try {
+    const res = await originalFetch(`http://127.0.0.1:${port}/api/invoices/download?ksefNumber=X`, {
+      headers: { Authorization: "Bearer access" },
+    });
+    assert.equal(res.status, 404);
+  } finally {
+    await close();
+  }
+});
+
+test("malformed or oversized JSON returns a short JSON error without a stack trace", async () => {
+  const { port, close } = await startServer();
+  try {
+    const malformed = await originalFetch(`http://127.0.0.1:${port}/api/auth/challenge`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{not json",
+    });
+    assert.equal(malformed.status, 400);
+    assert.match(malformed.headers.get("content-type") ?? "", /application\/json/);
+    const malformedText = await malformed.text();
+    assert.deepEqual(JSON.parse(malformedText), { message: "Invalid request body" });
+    assert.doesNotMatch(malformedText, /node_modules|at /);
+
+    const oversized = await originalFetch(`http://127.0.0.1:${port}/api/auth/challenge`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pad: "x".repeat(200_000) }),
+    });
+    assert.equal(oversized.status, 413);
+    assert.deepEqual(await oversized.json(), { message: "Request body too large" });
+  } finally {
+    await close();
+  }
+});
+
 test("POST /api/auth/redeem: does not pass the refresh token to the browser", async () => {
   const app = createApp();
   globalThis.fetch = (async (input: URL | RequestInfo, init?: RequestInit) => {
@@ -868,7 +906,7 @@ test("POST /api/contact/messages: M2M token request carries the external Zitadel
       });
     }
 
-    return new Response(JSON.stringify({ submissionId: "abc-123" }), {
+    return new Response(JSON.stringify({ id: "abc-123", publicToken: "internal", siteId: "site-1" }), {
       status: 201,
       headers: { "Content-Type": "application/json" },
     });

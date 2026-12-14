@@ -9,9 +9,9 @@ export interface ContextMeta {
 
 export const CONTEXT_META: Record<ContextIdentifierType, ContextMeta> = {
   Nip: {
-    label: "Numer NIP firmy",
-    placeholder: "Wpisz NIP swojej firmy",
-    helperText: "10-cyfrowy NIP podatnika",
+    label: "NIP firmy, której faktury pobierasz",
+    placeholder: "np. 5265877635",
+    helperText: "Biuro rachunkowe: wpisz NIP klienta, nie biura (ten sam co w tokenie)",
     validate: (v) =>
       /^\d{10}$/.test(v.trim())
         ? null

@@ -32,14 +32,7 @@ const INVOICE_TYPES: Record<string, string> = {
 
 const FOLDER_LABELS: Record<string, string> = { zakupy: "Zakup", sprzedaz: "Sprzedaż" };
 
-/**
- * Tekst od kontrahenta (nazwa, numer faktury) może zaczynać się od =, +, -, @ – Excel potraktowałby
- * go jak formułę (CSV injection). Poprzedzamy go apostrofem, który Excel ukrywa w komórce.
- */
-const safeText = (value: string | null | undefined): string => {
-  const text = (value ?? "").replace(/\r?\n/g, " ").trim();
-  return /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
-};
+const safeText = (value: string | null | undefined): string => (value ?? "").replace(/\r?\n/g, " ").trim();
 
 const amount = (value: number | null | undefined): string =>
   typeof value === "number" && Number.isFinite(value) ? value.toFixed(2).replace(".", ",") : "";
@@ -52,7 +45,20 @@ const buyerId = ({ identifier }: InvoiceMetadata["buyer"]): string => {
   return identifier.type === "Nip" ? value : `${identifier.type === "VatUe" ? "VAT UE" : "Inny"}: ${value}`;
 };
 
-const csvCell = (value: string): string => (/[";\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value);
+/** Komórka, którą Excel potraktowałby jak formułę (także po wiodących spacjach albo tabulatorze). */
+const FORMULA_START = /^[\s]*[=+\-@]|^[\t\r]/;
+/** Kwota z przecinkiem dziesiętnym: ujemna (korekta) ma zostać liczbą, a nie tekstem. */
+const PLAIN_NUMBER = /^-?\d+(,\d+)?$/;
+
+/**
+ * Każda kolumna przechodzi tędy. Tekst od kontrahenta (nazwa, numer faktury, nazwa pliku) mógłby być
+ * formułą (CSV injection): poprzedzamy go apostrofem, który Excel ukrywa w komórce. Cytujemy też
+ * przecinki: Excel z separatorem „,” rozciąłby komórkę, a kawałek po przecinku mógłby być formułą.
+ */
+export const csvCell = (value: string): string => {
+  const text = FORMULA_START.test(value) && !PLAIN_NUMBER.test(value) ? `'${value}` : value;
+  return /[";,\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+};
 
 export const buildSummaryCsv = (rows: SummaryRow[]): string => {
   const withFolders = rows.some((row) => row.folder);

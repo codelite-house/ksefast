@@ -1,4 +1,4 @@
-import express, { Request, Response } from "express";
+import express, { NextFunction, Request, Response } from "express";
 import rateLimit, { type Options as RateLimitOptions } from "express-rate-limit";
 import { pathToFileURL } from "url";
 import log from "./logger.js";
@@ -348,9 +348,10 @@ export function createApp(options?: AppOptions) {
 
   // POST /api/invoices/download {ksefNumber}  →  GET /invoices/ksef/{ksefNumber}
   // Numer KSeF (zawiera NIP sprzedawcy) idzie w treści żądania, żeby nie trafiał do logów dostępowych
-  // nginx/ingress. GET z ?ksefNumber= zostaje dla kart otwartych przed wdrożeniem tej zmiany.
-  const downloadInvoice = async (req: Request, res: Response, ksefNumber: unknown) => {
+  // nginx/ingress. Dawny GET z ?ksefNumber= został usunięty.
+  app.post("/api/invoices/download", async (req, res) => {
     setCors(res, req);
+    const ksefNumber: unknown = req.body?.ksefNumber;
     if (!ksefNumber || typeof ksefNumber !== "string") {
       res.status(400).json({ message: "ksefNumber is required" });
       return;
@@ -369,10 +370,7 @@ export function createApp(options?: AppOptions) {
     } catch (e) {
       res.status(500).json({ message: (e as Error).message });
     }
-  };
-
-  app.post("/api/invoices/download", (req, res) => downloadInvoice(req, res, req.body?.ksefNumber));
-  app.get("/api/invoices/download", (req, res) => downloadInvoice(req, res, req.query.ksefNumber));
+  });
 
   const contactFormLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
@@ -448,13 +446,38 @@ export function createApp(options?: AppOptions) {
         return;
       }
 
-      res.status(201).json(payload);
+      // Przeglądarka dostaje tylko potwierdzenie i id wiadomości (sprząta po nim lokalny test e2e).
+      // Reszta odpowiedzi contact-service (publicToken, siteId…) to dane wewnętrzne.
+      const id = typeof payload === "object" && payload !== null ? (payload as { id?: unknown }).id : undefined;
+      res.status(201).json(typeof id === "string" ? { id } : {});
     } catch (e) {
       log.error('Contact form proxy error', { error: (e as Error).message });
       res.status(500).json({
         message: "Contact form is temporarily unavailable. Please try again later.",
       });
     }
+  });
+
+  // Zepsuty JSON, za duże body i każdy inny niezłapany błąd: krótka odpowiedź JSON. Domyślny handler
+  // Expressa poza NODE_ENV=production oddaje HTML ze stack trace'em (ścieżki, wersje node_modules).
+  app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
+    if (res.headersSent) {
+      next(err);
+      return;
+    }
+    setCors(res, req);
+    const httpError = err as { status?: unknown; statusCode?: unknown; type?: unknown };
+    const status = Number(httpError.status ?? httpError.statusCode);
+    if (status === 413) {
+      res.status(413).json({ message: "Request body too large" });
+      return;
+    }
+    if (status >= 400 && status < 500) {
+      res.status(400).json({ message: "Invalid request body" });
+      return;
+    }
+    log.error('Unhandled request error', { error: (err as Error)?.message ?? String(err) });
+    res.status(500).json({ message: "Internal server error" });
   });
 
   return app;

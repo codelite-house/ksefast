@@ -34,12 +34,15 @@ const XmlToPdfConverter = () => {
   const [items, setItems] = useState<Item[]>([]);
   const [dragging, setDragging] = useState(false);
   const [zipping, setZipping] = useState(false);
+  const [skipped, setSkipped] = useState(0);
 
   const update = (id: number, next: Item) =>
     setItems((current) => current.map((item) => (item.id === id ? next : item)));
 
   const handleFiles = async (fileList: FileList | null) => {
-    const files = Array.from(fileList ?? []).slice(0, MAX_FILES);
+    const all = Array.from(fileList ?? []);
+    const files = all.slice(0, MAX_FILES);
+    setSkipped(all.length - files.length);
     if (files.length === 0) return;
 
     const queued = files.map((file) => ({ id: nextId.current++, file }));
@@ -75,6 +78,12 @@ const XmlToPdfConverter = () => {
 
   const done = items.filter((item): item is Extract<Item, { status: "done" }> => item.status === "done");
   const pending = items.some((item) => item.status === "pending");
+  const failed = items.filter((item) => item.status === "error").length;
+  // Jedno ogłoszenie dla czytnika ekranu po zakończeniu partii, a nie po każdym pliku.
+  const summary =
+    items.length === 0 || pending
+      ? ""
+      : `Gotowe: ${done.length} z ${items.length} plików przekonwertowano na PDF${failed ? `, ${failed} z błędem` : ""}.`;
 
   const handleDownload = async () => {
     if (done.length === 1) {
@@ -150,6 +159,19 @@ const XmlToPdfConverter = () => {
         />
       </Box>
 
+      <Box role="status" sx={{ mt: summary || skipped ? 2 : 0 }}>
+        {skipped > 0 && (
+          <Typography variant="body2" sx={{ color: brand.amber, fontWeight: 600 }}>
+            Naraz można dodać {MAX_FILES} plików – pominięto {skipped}. Dodaj je w kolejnej partii.
+          </Typography>
+        )}
+        {summary && (
+          <Typography variant="body2" color="text.secondary">
+            {summary}
+          </Typography>
+        )}
+      </Box>
+
       {items.length > 0 && (
         <>
           <Box component="ul" sx={{ m: 0, mt: 2.5, p: 0, listStyle: "none", display: "grid", gap: 1, maxHeight: 320, overflowY: "auto" }}>
@@ -171,7 +193,8 @@ const XmlToPdfConverter = () => {
                   )}
                   {item.status === "done" && !item.pdf.withKsefNumber && (
                     <Typography variant="caption" color="text.secondary">
-                      Bez numeru KSeF i kodu QR – nazwa pliku nie zawiera numeru KSeF.
+                      PDF bez numeru KSeF i kodu QR: numer odczytujemy z nazwy pliku, a ta go nie zawiera. Pliki z
+                      KSeFast i z portalu MF mają go w nazwie.
                     </Typography>
                   )}
                 </Box>
@@ -187,7 +210,12 @@ const XmlToPdfConverter = () => {
               disabled={done.length === 0 || pending || zipping}
               onClick={() => void handleDownload()}
               startIcon={<DownloadIcon />}
-              sx={{ color: "#04210f", background: brand.gradientCta }}
+              sx={{
+                color: "#04210f",
+                background: brand.gradientCta,
+                // Gradient przykrywał domyślny wygląd wyłączonego przycisku – wyglądał na aktywny.
+                "&.Mui-disabled": { background: "rgba(148,163,184,.16)", color: "text.disabled" },
+              }}
             >
               {pending
                 ? "Konwertuję…"
@@ -195,7 +223,15 @@ const XmlToPdfConverter = () => {
                   ? "Pobierz PDF"
                   : `Pobierz ${done.length} PDF w ZIP`}
             </Button>
-            <Button variant="outlined" onClick={() => setItems([])} disabled={pending} startIcon={<RefreshIcon />}>
+            <Button
+              variant="outlined"
+              onClick={() => {
+                setItems([]);
+                setSkipped(0);
+              }}
+              disabled={pending}
+              startIcon={<RefreshIcon />}
+            >
               Wyczyść
             </Button>
           </Box>

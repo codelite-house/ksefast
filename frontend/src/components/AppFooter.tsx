@@ -4,6 +4,7 @@ import Typography from "@mui/material/Typography";
 
 import { guides } from "../content/guides";
 import { OPERATOR, PRIVACY_POLICY_PATH } from "../content/privacyPolicy";
+import { TERMS_PATH } from "../content/terms";
 import { brand } from "../theme";
 import BrandMark from "./ui/BrandMark";
 
@@ -48,6 +49,7 @@ const AppFooter = () => (
     </Box>
     <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.8 }}>
       <Link href="/#kontakt">Kontakt</Link> · <Link href={PRIVACY_POLICY_PATH}>Polityka prywatności</Link> ·{" "}
+      <Link href={TERMS_PATH}>Regulamin</Link> ·{" "}
       <Link href="https://github.com/codelite-house/ksefast" target="_blank" rel="noreferrer">
         GitHub
       </Link>{" "}

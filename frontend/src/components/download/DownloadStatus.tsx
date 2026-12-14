@@ -17,6 +17,15 @@ const PHASES: { phase: DownloadPhase; label: string }[] = [
   { phase: "archive", label: "Pakowanie paczki" },
 ];
 
+const VISUALLY_HIDDEN = {
+  position: "absolute",
+  width: 1,
+  height: 1,
+  overflow: "hidden",
+  clip: "rect(0 0 0 0)",
+  whiteSpace: "nowrap",
+} as const;
+
 const RING_RADIUS = 52;
 const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
 
@@ -95,15 +104,24 @@ const DownloadStatus = ({ progress, onCancel }: DownloadStatusProps) => {
   const percent = hasTotal ? Math.round((current / total) * 100) : 0;
 
   return (
-    <Box role="status" aria-live="polite" sx={{ py: 1 }}>
+    <Box sx={{ py: 1 }}>
       <Box sx={{ display: "flex", justifyContent: "center", mb: 1 }}>
         <BrandMark size={84} variant="loader" />
       </Box>
       <ProgressRing percent={percent} indeterminate={!hasTotal} />
 
-      <Typography sx={{ mt: 2, textAlign: "center", fontWeight: 700, fontSize: "1.05rem" }}>
-        {progress?.message ?? "Łączenie z KSeF…"}
-      </Typography>
+      {/* Czytnik ekranu dostaje tylko zmianę etapu i informację o limicie. Odliczanie i licznik faktur
+          są poza regionem na żywo – inaczej byłyby ogłaszane co sekundę. */}
+      <Box role="status" sx={{ mt: 2 }}>
+        <Typography sx={{ textAlign: "center", fontWeight: 700, fontSize: "1.05rem" }}>
+          {progress?.message ?? "Łączenie z KSeF…"}
+        </Typography>
+        {progress?.resumeAt && (
+          <Box component="span" sx={VISUALLY_HIDDEN}>
+            Limit KSeF. Pobieranie wznowi się samo, nie zamykaj karty.
+          </Box>
+        )}
+      </Box>
       {progress?.resumeAt ? (
         <Typography
           variant="body2"

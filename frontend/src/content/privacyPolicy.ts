@@ -1,6 +1,6 @@
 export const PRIVACY_POLICY_PATH = "/polityka-prywatnosci";
 
-export const PRIVACY_POLICY_UPDATED = "2026-12-03";
+export const PRIVACY_POLICY_UPDATED = "2026-12-14";
 
 /** Operator wersji hostowanej ksefast.pl (te same dane co w polityce Contact Admin). */
 export const OPERATOR = {
@@ -12,6 +12,8 @@ export const OPERATOR = {
 } as const;
 
 export interface PolicySection {
+  /** Kotwica sekcji (#id), gdy inne strony linkują do niej bezpośrednio. */
+  id?: string;
   title: string;
   paragraphs: string[];
   bullets?: string[];
@@ -39,8 +41,8 @@ export const privacyPolicySections: PolicySection[] = [
   {
     title: "3. Czego serwer nie robi z danymi faktur",
     paragraphs: [
-      "Serwer nie zapisuje tych danych na dysku ani w bazie (nie ma bazy danych), nie zapisuje ich treści w logach i przekazuje je wyłącznie do KSeF oraz z powrotem do Twojej przeglądarki. Długoterminowy token odświeżania sesji KSeF zostaje na serwerze i nie trafia do przeglądarki. Paczka ZIP i pliki PDF powstają w Twojej przeglądarce.",
-      "Dane z faktur przetwarzamy wyłącznie na Twoje polecenie i tylko przez czas pobierania. Administratorem danych zawartych w Twoich fakturach pozostajesz Ty, a my działamy w Twoim imieniu jako podmiot przetwarzający (art. 28 RODO). Podstawą jest wykonanie usługi, o którą prosisz (art. 6 ust. 1 lit. b RODO).",
+      "Serwer nie zapisuje tych danych na dysku ani w bazie (nie ma bazy danych), nie zapisuje ich treści w logach i przekazuje je wyłącznie do KSeF oraz z powrotem do Twojej przeglądarki. Długoterminowy token odświeżania sesji KSeF serwer odrzuca od razu po otrzymaniu: nie zapisuje go i nie przekazuje do przeglądarki. Paczka ZIP i pliki PDF powstają w Twojej przeglądarce.",
+      "Dane z faktur przetwarzamy wyłącznie na Twoje polecenie i tylko przez czas pobierania. Administratorem danych zawartych w Twoich fakturach pozostajesz Ty, a my działamy w Twoim imieniu jako podmiot przetwarzający (art. 28 RODO) na warunkach powierzenia opisanych w rozdziale 6 regulaminu (ksefast.pl/regulamin), które akceptujesz, rozpoczynając pobieranie.",
       "Jeśli nie chcesz, żeby dane przechodziły przez nasz serwer, uruchom KSeFast u siebie (docker compose up) albo użyj lokalnego CLI, które łączy się z KSeF bezpośrednio. Instrukcja jest w repozytorium projektu.",
     ],
   },

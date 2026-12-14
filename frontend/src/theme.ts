@@ -1,3 +1,4 @@
+import { plPL } from "@mui/material/locale";
 import { createTheme } from "@mui/material/styles";
 
 export const brand = {
@@ -44,6 +45,10 @@ const theme = createTheme({
         "html, body": { minHeight: "100vh", minWidth: "320px" },
         body: { backgroundColor: brand.ink, overflowX: "hidden" },
         "::selection": { background: "rgba(56, 189, 248, 0.35)" },
+        // Przycisk „Zatrzymaj animacje” w nagłówku (useMotionPaused).
+        "html[data-motion='paused'] *, html[data-motion='paused'] *::before, html[data-motion='paused'] *::after": {
+          animationPlayState: "paused !important",
+        },
         "@media (prefers-reduced-motion: reduce)": {
           "*, *::before, *::after": {
             animationDuration: "0.001ms !important",
@@ -93,6 +98,7 @@ const theme = createTheme({
       },
     },
   },
-});
+  // Polskie teksty wbudowanych komponentów MUI (np. „Zamknij” zamiast „Close” w Alert).
+}, plPL);
 
 export default theme;

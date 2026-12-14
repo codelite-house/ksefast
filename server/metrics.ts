@@ -25,7 +25,6 @@ const ROUTES: Record<string, Step> = {
   "POST /api/auth/redeem": "auth_redeem",
   "POST /api/invoices/metadata": "invoice_query",
   "POST /api/invoices/download": "invoice_download",
-  "GET /api/invoices/download": "invoice_download",
   "POST /api/contact/messages": "contact_message",
 };
 

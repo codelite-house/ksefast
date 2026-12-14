@@ -2,6 +2,7 @@ import JSZip from "jszip";
 import { generateInvoice } from "@akmf/ksef-fe-invoice-converter";
 
 import { buildKsefQrUrl } from "./buildKsefQrUrl";
+import { describeNonInvoice, pdfFileName } from "./invoiceFileName";
 
 /**
  * Konwerter plików XML faktur (FA) na PDF – w całości w przeglądarce, bez tokena i serwera.
@@ -29,7 +30,6 @@ const sellerNip = (xml: string): string | undefined => {
   return podmiot1 ? tagValue(podmiot1, "NIP") : undefined;
 };
 
-const pdfFileName = (xmlName: string) => `${xmlName.replace(/\.xml$/i, "") || "faktura"}.pdf`;
 
 export const convertXmlToPdf = async (file: File): Promise<ConvertedPdf> => {
   if (file.size > MAX_XML_FILE_BYTES) {
@@ -38,9 +38,8 @@ export const convertXmlToPdf = async (file: File): Promise<ConvertedPdf> => {
 
   const bytes = new Uint8Array(await file.arrayBuffer());
   const xml = new TextDecoder("utf-8").decode(bytes);
-  if (!/<(?:\w+:)?Faktura[\s>]/.test(xml)) {
-    throw new Error("To nie jest faktura ustrukturyzowana KSeF (brak elementu Faktura).");
-  }
+  const problem = describeNonInvoice(xml);
+  if (problem) throw new Error(problem);
 
   const ksefNumber = KSEF_NUMBER_PATTERN.exec(file.name)?.[1].toUpperCase();
   const nip = sellerNip(xml);

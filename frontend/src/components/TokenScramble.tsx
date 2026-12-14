@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import Box from "@mui/material/Box";
 
 import { blink } from "../animations";
+import { useMotionPaused } from "../hooks/useMotionPaused";
 import { prefersReducedMotion, useReveal } from "../hooks/useReveal";
 import { brand } from "../theme";
 
@@ -17,13 +18,14 @@ const randomCipher = () =>
 /** Poglądowa wizualizacja: jawny token (u Ciebie) → szyfrogram (to jedyne, co widzi serwer). */
 const TokenScramble = () => {
   const { ref, visible } = useReveal<HTMLDivElement>();
+  const motionPaused = useMotionPaused();
   const [cipher, setCipher] = useState("kX9f2Lq0VbT7mZr4Ns8Yw1HcDa6PjEu3GoQi5Ft+/Rxy=");
 
   useEffect(() => {
-    if (!visible || prefersReducedMotion()) return;
+    if (!visible || motionPaused || prefersReducedMotion()) return;
     const id = window.setInterval(() => setCipher(randomCipher()), 90);
     return () => window.clearInterval(id);
-  }, [visible]);
+  }, [visible, motionPaused]);
 
   return (
     <Box ref={ref} sx={{ display: "grid", gap: 1.5, fontFamily: "ui-monospace, 'Cascadia Code', Consolas, monospace" }}>
