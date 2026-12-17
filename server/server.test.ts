@@ -627,6 +627,49 @@ test("POST /api/contact/messages returns 429 after rate limit is exceeded", asyn
   }
 });
 
+// 869fkeutm: behind ingress -> nginx the socket peer is the nginx pod. The limiter has to count the
+// visitor the proxies saw (X-Forwarded-For: <client>, <ingress>), not the pod, and a forged leftmost
+// entry must not buy a fresh allowance.
+test("POST /api/contact/messages: rate limit counts each client behind the proxies separately", async () => {
+  process.env.CONTACT_SERVICE_BEARER_TOKEN = "test-token";
+
+  globalThis.fetch = (async (input: URL | RequestInfo, init?: RequestInit) => {
+    const request = new Request(input, init);
+    if (request.url.includes("127.0.0.1") || request.url.includes("localhost")) {
+      return originalFetch(input as RequestInfo, init);
+    }
+    return new Response(JSON.stringify({ submissionId: "xff-test" }), {
+      status: 201,
+      headers: { "Content-Type": "application/json" },
+    });
+  }) as typeof fetch;
+
+  const app = createApp({ contactFormRateLimit: { windowMs: 60_000, max: 1 }, trustProxyHops: 2 });
+  const server = app.listen(0);
+
+  try {
+    const port = (server.address() as AddressInfo).port;
+    const body = JSON.stringify({ name: "A", email: "a@example.com", message: "Hi", messageType: "ContactForm" });
+    const post = (xff: string) =>
+      fetch(`http://127.0.0.1:${port}/api/contact/messages`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Forwarded-For": xff },
+        body,
+      });
+
+    assert.equal((await post("203.0.113.1, 10.0.0.9")).status, 201, "first visitor");
+    assert.equal((await post("203.0.113.2, 10.0.0.9")).status, 201, "a different visitor has their own allowance");
+    assert.equal((await post("203.0.113.1, 10.0.0.9")).status, 429, "the first visitor is limited");
+    assert.equal(
+      (await post("198.51.100.77, 203.0.113.1, 10.0.0.9")).status,
+      429,
+      "an address forged to the left of the real one buys nothing",
+    );
+  } finally {
+    await new Promise<void>((r, j) => server.close((e) => e ? j(e) : r()));
+  }
+});
+
 // ── Proxy status passthrough tests (869ehyef7) ───────────────────────────────
 
 test("proxy: passes through KSeF 401 status code (not hardcoded 400)", async () => {

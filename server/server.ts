@@ -27,6 +27,13 @@ function resolveAllowedOrigin(requestOrigin: string | undefined): string | null 
 
 export interface AppOptions {
   contactFormRateLimit?: Partial<RateLimitOptions>;
+  /**
+   * Reverse proxies in front of this process, counted from it. Default 2 (TRUST_PROXY_HOPS overrides):
+   * ingress -> frontend nginx -> this API, so the real client is two hops away. Too low and every
+   * visitor shares one rate-limit bucket (the proxy's address); too high and a client can forge its
+   * own address with X-Forwarded-For.
+   */
+  trustProxyHops?: number;
   /** Liczniki użycia; testy podają własną instancję, żeby czytać wartości. */
   metrics?: UsageMetrics;
 }
@@ -199,6 +206,10 @@ async function proxy(
 export function createApp(options?: AppOptions) {
   const app = express();
   app.disable("x-powered-by");
+  // Without this req.ip is the nginx pod for everyone, and the contact form limiter (5 per 15 min)
+  // would count all visitors together (869fkeutm).
+  const trustProxyHops = options?.trustProxyHops ?? Number.parseInt(process.env.TRUST_PROXY_HOPS ?? "2", 10);
+  if (Number.isInteger(trustProxyHops) && trustProxyHops > 0) app.set("trust proxy", trustProxyHops);
   app.use(express.json());
 
   // Anonimowe liczniki lejka (metrics.ts). /metrics nie jest pod /api/, więc nginx go nie wystawia –
