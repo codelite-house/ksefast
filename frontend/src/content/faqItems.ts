@@ -21,6 +21,10 @@ export const faqItems: FaqItem[] = [
     a: "Token generujesz samodzielnie w oficjalnym portalu KSeF po zalogowaniu na konto firmy. Powinien mieć uprawnienie do odczytu faktur. Krok po kroku opisuje to nasz poradnik: ksefast.pl/jak-wygenerowac-token-ksef.",
   },
   {
+    q: "Jak pobrać faktury z KSeF?",
+    a: "Pojedynczą fakturę pobierzesz w bezpłatnej Aplikacji Podatnika KSeF Ministerstwa Finansów. Żeby pobrać wszystkie faktury z miesiąca naraz, wklej tutaj token KSeF, wpisz NIP, wybierz miesiąc i format (XML albo PDF). Dostaniesz jedną paczkę ZIP z fakturami zakupowymi, sprzedażowymi albo obiema. Porównanie sposobów: ksefast.pl/pobierz-fakture-z-ksef.",
+  },
+  {
     q: "Jak pobrać faktury z KSeF do PDF?",
     a: "Wybierz format PDF i uruchom pobieranie. KSeF udostępnia faktury wyłącznie jako XML, więc KSeFast zamienia je na PDF lokalnie w Twojej przeglądarce, za pomocą oficjalnej biblioteki Ministerstwa Finansów.",
   },

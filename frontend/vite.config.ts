@@ -4,7 +4,7 @@ import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 
 import { faqItems } from "./src/content/faqItems";
-import { guides, type Guide } from "./src/content/guides";
+import { formatGuideDate, guides, type Guide } from "./src/content/guides";
 import {
   heroBadge,
   heroLead,
@@ -55,10 +55,40 @@ const renderGuideBody = (guide: Guide) => {
 
   return (
     `<main><p><a href="/">← Wróć do pobierania faktur</a></p>` +
-    `<article><h1>${escapeHtml(guide.title)}</h1><p>${escapeHtml(guide.lead)}</p>${sections}</article>` +
+    `<article><h1>${escapeHtml(guide.title)}</h1>` +
+    `<p><small>Aktualizacja: <time datetime="${guide.updated}">${formatGuideDate(guide.updated)}</time></small></p>` +
+    `<p>${escapeHtml(guide.lead)}</p>${sections}</article>` +
     `<p><a href="/#pobierz">Pobierz faktury z KSeF teraz – za darmo, bez rejestracji</a></p>` +
     `<nav aria-label="Inne poradniki"><h2>Inne poradniki</h2><ul>${related}</ul></nav></main>`
   );
+};
+
+/** JSON-LD poradnika (Article + okruszki). Trafia do <head>, więc React go nie podmienia. */
+const guideJsonLd = (guide: Guide) => {
+  const url = `${SITE_URL}/${guide.slug}`;
+  const data = [
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      headline: guide.title,
+      description: guide.description,
+      inLanguage: "pl",
+      url,
+      mainEntityOfPage: url,
+      dateModified: guide.updated,
+      author: { "@type": "Organization", name: "KSeFast", url: `${SITE_URL}/` },
+      publisher: { "@type": "Organization", name: "KSeFast", url: `${SITE_URL}/` },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Pobieranie faktur z KSeF", item: `${SITE_URL}/` },
+        { "@type": "ListItem", position: 2, name: guide.linkLabel, item: url },
+      ],
+    },
+  ];
+  return `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`;
 };
 
 /**
@@ -140,6 +170,7 @@ const guidePages = (): Plugin => ({
         .replace(/(<meta property="og:description" content=")[^"]*(")/, `$1${description}$2`)
         .replace(/(<meta property="og:url" content=")[^"]*(")/, `$1${url}$2`)
         .replace(/(<meta property="og:type" content=")[^"]*(")/, `$1article$2`)
+        .replace("</head>", `  ${guideJsonLd(guide)}\n  </head>`)
         .replace('<div id="root"></div>', `<div id="root">${renderGuideBody(guide)}</div>`);
 
       fs.writeFileSync(path.join(outDir, `${guide.slug}.html`), html);
@@ -175,9 +206,15 @@ const guidePages = (): Plugin => ({
     );
 
     // Sitemapa z listy poradników – nowy poradnik trafia do niej automatycznie.
-    const urls = [
-      { loc: `${SITE_URL}/`, changefreq: "weekly", priority: "1.0" },
-      ...guides.map((guide) => ({ loc: `${SITE_URL}/${guide.slug}`, changefreq: "monthly", priority: "0.8" })),
+    const newestGuide = guides.map((guide) => guide.updated).sort().at(-1);
+    const urls: { loc: string; changefreq: string; priority: string; lastmod?: string }[] = [
+      { loc: `${SITE_URL}/`, changefreq: "weekly", priority: "1.0", lastmod: newestGuide },
+      ...guides.map((guide) => ({
+        loc: `${SITE_URL}/${guide.slug}`,
+        changefreq: "monthly",
+        priority: "0.8",
+        lastmod: guide.updated,
+      })),
       { loc: `${SITE_URL}${PRIVACY_POLICY_PATH}`, changefreq: "yearly", priority: "0.3" },
       { loc: `${SITE_URL}${TERMS_PATH}`, changefreq: "yearly", priority: "0.3" },
     ];
@@ -185,8 +222,8 @@ const guidePages = (): Plugin => ({
       '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
       urls
         .map(
-          ({ loc, changefreq, priority }) =>
-            `  <url>\n    <loc>${loc}</loc>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n  </url>`,
+          ({ loc, changefreq, priority, lastmod }) =>
+            `  <url>\n    <loc>${loc}</loc>\n${lastmod ? `    <lastmod>${lastmod}</lastmod>\n` : ""}    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n  </url>`,
         )
         .join("\n") +
       "\n</urlset>\n";

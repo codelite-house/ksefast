@@ -20,6 +20,8 @@ export interface Guide {
   metaTitle: string;
   /** meta description – do ~160 znaków. */
   description: string;
+  /** Data ostatniej merytorycznej zmiany (RRRR-MM-DD): widoczna na stronie, w JSON-LD i w sitemapie. */
+  updated: string;
   /** Krótka nazwa do list linków. */
   linkLabel: string;
   lead: string;
@@ -35,6 +37,7 @@ export const TOKEN_GUIDE_PATH = "/jak-wygenerowac-token-ksef";
 export const guides: Guide[] = [
   {
     slug: "konwerter-xml-pdf-ksef",
+    updated: "2026-11-23",
     tool: "xml-to-pdf",
     title: "Konwerter faktur KSeF z XML do PDF",
     metaTitle: "Konwerter KSeF XML na PDF – darmowy, bez wysyłania plików | KSeFast",
@@ -71,6 +74,7 @@ export const guides: Guide[] = [
   },
   {
     slug: "jak-wygenerowac-token-ksef",
+    updated: "2026-11-18",
     title: "Jak wygenerować token KSeF – krok po kroku",
     metaTitle: "Jak wygenerować token KSeF krok po kroku | KSeFast",
     description:
@@ -125,6 +129,7 @@ export const guides: Guide[] = [
   },
   {
     slug: "jak-pobrac-faktury-z-ksef",
+    updated: "2026-12-22",
     title: "Jak pobrać wszystkie faktury z KSeF naraz",
     metaTitle: "Jak pobrać wszystkie faktury z KSeF naraz (ZIP) | KSeFast",
     description:
@@ -166,7 +171,53 @@ export const guides: Guide[] = [
     ],
   },
   {
+    slug: "pobierz-fakture-z-ksef",
+    updated: "2026-12-22",
+    title: "Jak pobrać fakturę z KSeF – jedną albo wszystkie naraz",
+    metaTitle: "Pobierz fakturę z KSeF – jedną lub cały miesiąc, XML i PDF | KSeFast",
+    description:
+      "Jak pobrać fakturę z KSeF: pojedynczą w Aplikacji Podatnika (także bez logowania) albo wszystkie z miesiąca naraz w ZIP – za darmo, w XML lub PDF.",
+    linkLabel: "Jak pobrać fakturę z KSeF",
+    lead:
+      "Fakturę z KSeF pobierzesz na kilka sposobów. Wybór zależy od tego, czy potrzebujesz jednej faktury, czy wszystkich z danego miesiąca.",
+    sections: [
+      {
+        heading: "Wszystkie faktury z miesiąca – jedną paczką",
+        paragraphs: [
+          "Jeśli co miesiąc przekazujesz faktury księgowej albo je archiwizujesz, pobieranie po jednej zajmuje najwięcej czasu. Na [ksefast.pl](/#pobierz) wklejasz token KSeF, wpisujesz NIP, wybierasz miesiąc i format (XML albo PDF), a dostajesz jedną paczkę ZIP ze wszystkimi fakturami zakupowymi, sprzedażowymi albo obiema naraz. Za darmo i bez rejestracji.",
+        ],
+        steps: [
+          "Wygeneruj token KSeF z uprawnieniem do przeglądania faktur ([jak wygenerować token](/jak-wygenerowac-token-ksef)).",
+          "Wklej token na [ksefast.pl](/#pobierz) i wpisz NIP firmy.",
+          "Wybierz miesiąc, rodzaj faktur i format.",
+          "Kliknij „Pobierz” i odbierz plik ZIP.",
+        ],
+      },
+      {
+        heading: "Jedna faktura – w Aplikacji Podatnika KSeF",
+        paragraphs: [
+          "Po zalogowaniu do bezpłatnej Aplikacji Podatnika KSeF (Profilem Zaufanym albo podpisem kwalifikowanym) znajdziesz faktury na liście faktur. Każdą możesz pobrać, zapisać albo wydrukować. Tak jest najszybciej, gdy potrzebujesz jednego dokumentu.",
+          "Aplikacja Podatnika pozwala też wyszukać pojedynczą fakturę bez logowania. Oprócz numeru KSeF trzeba wtedy podać dane z samej faktury, m.in. jej numer i kwotę należności ogółem. Aktualny opis aplikacji znajdziesz na [ksef.podatki.gov.pl](https://ksef.podatki.gov.pl).",
+        ],
+      },
+      {
+        heading: "Faktura z kodem QR",
+        paragraphs: [
+          "Wizualizacja faktury (wydruk albo PDF) wystawionej w KSeF ma kod QR. Po zeskanowaniu go telefonem sprawdzisz, czy faktura naprawdę jest w KSeF. Więcej w poradniku o [kodzie QR i numerze KSeF](/kod-qr-numer-ksef-faktury).",
+        ],
+      },
+      {
+        heading: "XML czy PDF?",
+        bullets: [
+          "XML to oryginał faktury z KSeF – wybierz go, jeśli importujesz faktury do programu księgowego.",
+          "PDF służy do czytania, drukowania i wysyłania mailem. KSeF zwraca tylko XML, ale KSeFast zamienia go na PDF oficjalnym generatorem Ministerstwa Finansów ([więcej o PDF](/faktury-ksef-do-pdf)).",
+        ],
+      },
+    ],
+  },
+  {
     slug: "faktury-ksef-do-pdf",
+    updated: "2026-11-18",
     title: "Faktury z KSeF do PDF – jak zamienić XML na PDF",
     metaTitle: "Faktury z KSeF do PDF – darmowa zamiana XML na PDF | KSeFast",
     description:
@@ -206,6 +257,7 @@ export const guides: Guide[] = [
   },
   {
     slug: "zestawienie-faktur-ksef-excel",
+    updated: "2026-11-23",
     title: "Zestawienie faktur z KSeF w Excelu",
     metaTitle: "Zestawienie faktur z KSeF do Excela (CSV) – za darmo | KSeFast",
     description:
@@ -250,6 +302,7 @@ export const guides: Guide[] = [
   },
   {
     slug: "jak-wydrukowac-fakture-ksef",
+    updated: "2026-11-23",
     title: "Jak wydrukować fakturę z KSeF",
     metaTitle: "Jak wydrukować fakturę z KSeF – jedną lub cały miesiąc | KSeFast",
     description:
@@ -285,6 +338,7 @@ export const guides: Guide[] = [
   },
   {
     slug: "limit-pobierania-faktur-ksef",
+    updated: "2026-11-18",
     title: "Limit pobierania faktur w KSeF i błąd 429",
     metaTitle: "Limit pobierania faktur KSeF i błąd 429 – co zrobić | KSeFast",
     description:
@@ -326,6 +380,7 @@ export const guides: Guide[] = [
   },
   {
     slug: "faktury-ksef-dla-ksiegowej",
+    updated: "2026-11-18",
     title: "Jak przekazać faktury z KSeF księgowej",
     metaTitle: "Jak przekazać faktury z KSeF księgowej | KSeFast",
     description:
@@ -359,6 +414,7 @@ export const guides: Guide[] = [
   },
   {
     slug: "faktury-zakupowe-ksef",
+    updated: "2026-11-18",
     title: "Gdzie znaleźć faktury zakupowe w KSeF",
     metaTitle: "Faktury zakupowe w KSeF – gdzie je znaleźć i jak pobrać | KSeFast",
     description:
@@ -397,6 +453,7 @@ export const guides: Guide[] = [
   },
   {
     slug: "archiwizacja-faktur-ksef",
+    updated: "2026-11-18",
     title: "Archiwizacja faktur z KSeF – czy trzeba i jak to zrobić",
     metaTitle: "Archiwizacja faktur z KSeF – czy trzeba trzymać kopię? | KSeFast",
     description:
@@ -433,6 +490,7 @@ export const guides: Guide[] = [
   },
   {
     slug: "jak-otworzyc-xml-faktury-ksef",
+    updated: "2026-11-18",
     title: "Jak otworzyć plik XML faktury z KSeF",
     metaTitle: "Jak otworzyć plik XML faktury z KSeF i zamienić go na PDF | KSeFast",
     description:
@@ -468,6 +526,7 @@ export const guides: Guide[] = [
   },
   {
     slug: "kod-qr-numer-ksef-faktury",
+    updated: "2026-11-18",
     title: "Kod QR i numer KSeF na fakturze – do czego służą",
     metaTitle: "Kod QR i numer KSeF na fakturze – weryfikacja faktury | KSeFast",
     description:
@@ -497,6 +556,17 @@ export const guides: Guide[] = [
     ],
   },
 ];
+
+const MONTHS_GENITIVE = [
+  "stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca",
+  "lipca", "sierpnia", "września", "października", "listopada", "grudnia",
+];
+
+/** "2026-12-22" → "22 grudnia 2026" (bez Intl – tak samo w buildzie Node i w przeglądarce). */
+export const formatGuideDate = (isoDate: string): string => {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  return `${day} ${MONTHS_GENITIVE[month - 1]} ${year}`;
+};
 
 export const findGuide = (pathname: string): Guide | undefined => {
   const slug = pathname.replace(/^\/+|\/+$/g, "");

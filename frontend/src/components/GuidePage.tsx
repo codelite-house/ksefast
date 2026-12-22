@@ -4,7 +4,7 @@ import Button from "@mui/material/Button";
 import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
 
-import { guides, type Guide } from "../content/guides";
+import { formatGuideDate, guides, type Guide } from "../content/guides";
 import { brand } from "../theme";
 import InlineText from "./InlineText";
 import GlowCard from "./ui/GlowCard";
@@ -30,6 +30,9 @@ const GuidePage = ({ guide }: { guide: Guide }) => {
         sx={{ mt: 2, fontWeight: 800, fontSize: { xs: "1.9rem", md: "2.4rem" }, letterSpacing: "-0.02em", textWrap: "balance" }}
       >
         {guide.title}
+      </Typography>
+      <Typography sx={{ mt: 1, color: "text.secondary", fontSize: "0.85rem" }}>
+        Aktualizacja: <time dateTime={guide.updated}>{formatGuideDate(guide.updated)}</time>
       </Typography>
       <Typography sx={{ mt: 1.5, color: "text.secondary", fontSize: "1.08rem", lineHeight: 1.7 }}>{guide.lead}</Typography>
 
