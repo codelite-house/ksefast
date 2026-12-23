@@ -8,6 +8,10 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.0.0/).
 
 ## [Nieudostępnione]
 
+### Bezpieczeństwo
+
+- Endpointy przekazywane do KSeF (`/api/security`, `/api/auth`, `/api/invoices`) mają limit 300 żądań na minutę z jednego adresu; po przekroczeniu `429` z `Retry-After`. Wcześniej limit miał tylko formularz kontaktowy
+
 ### Dodano
 
 - SEO pod „pobierz fakturę z KSeF” / „faktury z KSeF do pobrania”: poradnik `/pobierz-fakture-z-ksef` (jedna faktura w Aplikacji Podatnika, kod QR albo cały miesiąc w ZIP), pytanie FAQ „Jak pobrać faktury z KSeF?”, title strony głównej zaczyna się od „Faktury z KSeF do pobrania”. Każdy poradnik ma pole `updated`: widoczną datę aktualizacji, JSON-LD `Article` (`dateModified`) i `BreadcrumbList` w `<head>` statycznego HTML oraz `<lastmod>` w `sitemap.xml`

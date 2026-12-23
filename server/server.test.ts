@@ -982,3 +982,25 @@ test("POST /api/contact/messages: M2M token request carries the external Zitadel
     });
   }
 });
+
+// 869fkeuu0: the KSeF endpoints forward anything upstream, so one client gets a bounded number of calls.
+test("KSeF proxy endpoints share a per-client limit; the contact form keeps its own", async () => {
+  const app = createApp({ ksefProxyRateLimit: { windowMs: 60_000, max: 2 } });
+  const server = app.listen(0);
+
+  try {
+    const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    // Both are refused before anything is sent to KSeF (400 / 401), and still count.
+    assert.equal((await originalFetch(`${base}/api/auth/status`)).status, 400);
+    assert.equal((await originalFetch(`${base}/api/invoices/download`, { method: "POST" })).status, 400);
+
+    const limited = await originalFetch(`${base}/api/auth/status`);
+    assert.equal(limited.status, 429);
+    assert.ok(Number(limited.headers.get("retry-after")) > 0, "the browser is told when to retry");
+    assert.ok((await limited.json() as { message: string }).message);
+
+    assert.equal((await originalFetch(`${base}/api/contact/messages`, { method: "POST" })).status, 400);
+  } finally {
+    await new Promise<void>((r, j) => server.close((e) => e ? j(e) : r()));
+  }
+});

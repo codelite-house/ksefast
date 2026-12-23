@@ -27,6 +27,8 @@ function resolveAllowedOrigin(requestOrigin: string | undefined): string | null 
 
 export interface AppOptions {
   contactFormRateLimit?: Partial<RateLimitOptions>;
+  /** Limit for the endpoints forwarded to KSeF; tests lower it. */
+  ksefProxyRateLimit?: Partial<RateLimitOptions>;
   /**
    * Reverse proxies in front of this process, counted from it. Default 2 (TRUST_PROXY_HOPS overrides):
    * ingress -> frontend nginx -> this API, so the real client is two hops away. Too low and every
@@ -225,6 +227,24 @@ export function createApp(options?: AppOptions) {
     setCors(res, req);
     res.status(200).end();
   });
+
+  // The proxy forwards to KSeF without asking who calls, so one client must not be able to hammer MF
+  // through it and get this server's address blocked there. Far above what a download needs (KSeF
+  // itself allows 16 invoices a minute), because a whole office can share one address.
+  app.use(
+    ["/api/security", "/api/auth", "/api/invoices"],
+    rateLimit({
+      windowMs: 60 * 1000,
+      max: 300,
+      standardHeaders: true,
+      legacyHeaders: false,
+      handler: (req, res, _next, limiter) => {
+        setCors(res, req);
+        res.status(limiter.statusCode).json({ message: "Too many requests, please try again later." });
+      },
+      ...options?.ksefProxyRateLimit,
+    }),
+  );
 
   // GET /api/security/certificates  →  GET /security/public-key-certificates
   app.get("/api/security/certificates", async (req, res) => {
